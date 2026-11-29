@@ -6,7 +6,22 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
-import { STR, about, card, cleanHost, exp, pick, projects, skills } from './generate-cv.mjs'
+import {
+  STR,
+  card,
+  cleanHost,
+  cvBullets,
+  cvEntries,
+  cvSkillCategories,
+  cvSummary,
+  cvTech,
+  earlierLine,
+  earlierTitle,
+  exp,
+  isEarlier,
+  liveSites,
+  pick,
+} from './generate-cv.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const NAME = 'Carlos Andrés Montoya Tobón'
@@ -83,15 +98,13 @@ function header(lang, links) {
 }
 
 function summary(lang) {
-  const paragraphs = about.paragraphs.slice(0, 2).map((p) => para([run(pick(p, lang))], `<w:jc w:val="both"/>${spacing(0, 120)}`))
-  return heading(STR[lang].summary) + paragraphs.join('')
+  return heading(STR[lang].summary) + para([run(cvSummary(lang))], spacing(0, 120))
 }
 
 const DATE_WIDTH = 2600
 
-function roleTitle(e, lang) {
-  const mark = e.featured ? [run('▸ ', { bold: true, size: 23, color: COLOR.accent })] : []
-  const title = para([...mark, run(pick(e.title, lang), { bold: true, size: 23, color: COLOR.ink })], '<w:keepNext/>')
+function roleTitle(e, lang, extra = []) {
+  const title = para([run(pick(e.title, lang), { bold: true, size: 23, color: COLOR.ink }), ...extra], '<w:keepNext/>')
   const date = para([run(pick(e.date, lang), { size: 19, color: COLOR.muted })], '<w:keepNext/><w:jc w:val="right"/>')
   const row = `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(TEXT_WIDTH - DATE_WIDTH, title)}${cell(DATE_WIDTH, date, 'bottom')}</w:tr>`
   return `${spacer(100)}${borderlessTable([TEXT_WIDTH - DATE_WIDTH, DATE_WIDTH], row)}`
@@ -111,22 +124,29 @@ const bullet = (text) => para([run(text)], `<w:numPr><w:ilvl w:val="0"/><w:numId
 
 function role(e, lang) {
   const company = para([run(`${e.company} · ${pick(e.location, lang)}`, { bold: true, size: 20, color: COLOR.accent })], `<w:keepNext/>${spacing(0, 60)}`)
-  const tech = e.tech?.length ? para([run(e.tech.join(' · '), { italic: true, size: 18, color: COLOR.soft })], spacing(40, 0)) : ''
-  return roleTitle(e, lang) + company + pick(e.bullets, lang).map(bullet).join('') + tech
+  const tech = cvTech(e).length ? para([run(cvTech(e).join(' · '), { size: 18, color: COLOR.soft })], spacing(40, 0)) : ''
+  return roleTitle(e, lang) + company + cvBullets(e, lang).map(bullet).join('') + tech
+}
+
+function earlierRole(e, lang) {
+  const company = run(` · ${e.company}`, { bold: true, size: 20, color: COLOR.accent })
+  return roleTitle(e, lang, [company]) + para([run(earlierLine(e, lang))], spacing(0, 40))
 }
 
 function experience(lang) {
-  const roles = exp.entries.filter((e) => e.visible !== false || e.cvOnly).map((e) => role(e, lang))
-  return heading(STR[lang].experience) + roles.join('')
+  const roles = cvEntries().filter((e) => !isEarlier(e)).map((e) => role(e, lang))
+  const earlier = cvEntries().filter(isEarlier).map((e) => earlierRole(e, lang))
+  const earlierBlock = earlier.length ? heading(earlierTitle(lang)) + earlier.join('') : ''
+  return heading(STR[lang].experience) + roles.join('') + earlierBlock
 }
 
 function sites(lang, links) {
-  const rows = (projects.projects || [])
-    .filter((p) => p.liveUrl)
-    .map((p) =>
-      para([run(`${pick(p.title, lang)}  `, { bold: true, color: COLOR.ink }), hyperlink(links, p.liveUrl, cleanHost(p.liveUrl)), run(` — ${pick(p.desc, lang)}`)], spacing(0, 60)),
-    )
-  return rows.length ? heading(STR[lang].sites) + rows.join('') : ''
+  const items = liveSites().flatMap((p, i) => [
+    ...(i ? [run('  ·  ', { color: COLOR.muted })] : []),
+    run(`${pick(p.title, lang)} `, { bold: true, color: COLOR.ink }),
+    hyperlink(links, p.liveUrl, cleanHost(p.liveUrl)),
+  ])
+  return items.length ? heading(STR[lang].sites) + para(items, spacing(0, 60)) : ''
 }
 
 const cell = (width, content, valign = 'top') =>
@@ -142,7 +162,7 @@ function skillRow(c, lang) {
 }
 
 function skillTable(lang) {
-  const rows = skills.categories.map((c) => skillRow(c, lang)).join('')
+  const rows = cvSkillCategories().map((c) => skillRow(c, lang)).join('')
   return heading(STR[lang].skills) + borderlessTable([2900, TEXT_WIDTH - 2900], rows)
 }
 
