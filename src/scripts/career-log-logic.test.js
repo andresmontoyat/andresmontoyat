@@ -53,7 +53,7 @@ describe('buildJobs', () => {
     expect(jobs[0].d).toBe('Ago 2026 — Presente')
     expect(jobsFor('en')[0].d).toBe('Aug 2026 — Present')
     expect(jobs[1].m).toBe('8 personas a cargo · 3 frontend, 3 backend, 2 QA')
-    expect(jobsFor('en')[1].b[0]).toMatch(/^Lead an 8-person team/)
+    expect(jobsFor('en')[1].b[0]).toMatch(/^Led an 8-person team/)
   })
 
   it('should flag leadership roles', () => {

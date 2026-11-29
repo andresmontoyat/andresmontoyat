@@ -75,9 +75,9 @@
       "location": { "en": "Remote", "es": "Remoto" },
       "bullets": {
         "en": [
-          "Lead an 8-person team (3 frontend, 3 backend and 2 QA) as Tech Lead: I set the architecture, split and review the work, and coach each profile, owning the product end to end, from the Spring Boot backend to the React frontend.",
+          "Led an 8-person team (3 frontend, 3 backend and 2 QA) as Tech Lead: set the architecture, split and reviewed the work and coached each profile, owning the product end to end, from the Spring Boot backend to the React frontend.",
           "Architected Mr. Yoker, a ticketing platform where every ticket is a W3C Verifiable Credential, cryptographically signed and anchored on blockchain: tickets can't be forged or duplicated, and anyone can verify one without calling the issuer.",
-          "Own platform security: credential cryptography, centralized identity at the gateway with Keycloak and mandatory OWASP scanning in every pipeline.",
+          "Owned platform security: credential cryptography, centralized identity at the gateway with Keycloak and mandatory OWASP scanning in every pipeline.",
           "Set the architectural standard (hexagonal + DDD) across 6 microservices and 9 auto-configurable Spring Boot SDKs, with contract governance (SemVer, ADRs) and boundaries enforced by ArchUnit on every build: zero architecture drift between PRs.",
           "Designed asynchronous messaging on RabbitMQ with key resilience and idempotency patterns (transactional outbox, canonical event envelope, idempotent processing), so no event is lost or processed twice.",
           "Built the platform's observability: end-to-end W3C tracing and multiple Grafana dashboards for running the services.",
@@ -85,9 +85,9 @@
           "Wrote architecture guidelines executable by AI coding agents (Claude Code) and documented the architecture as code (C4 in Structurizr, ADRs), so the team ships faster without breaking the standard."
         ],
         "es": [
-          "Lidero como Tech Lead un equipo de 8 personas (3 frontend, 3 backend y 2 QA): defino la arquitectura, reparto y reviso el trabajo y acompaño técnicamente a cada perfil, respondiendo de punta a punta por el producto, del backend en Spring Boot al frontend en React.",
+          "Lideré como Tech Lead un equipo de 8 personas (3 frontend, 3 backend y 2 QA): definí la arquitectura, repartí y revisé el trabajo y acompañé técnicamente a cada perfil, respondiendo de punta a punta por el producto, del backend en Spring Boot al frontend en React.",
           "Arquitecté Mr. Yoker, una plataforma de venta de tickets donde cada entrada es una credencial verificable W3C, firmada criptográficamente y anclada en blockchain: el ticket no se puede falsificar ni duplicar, y cualquiera puede verificar su autenticidad sin consultar al emisor.",
-          "Responsable de la seguridad de la plataforma: criptografía de credenciales, identidad centralizada en el gateway con Keycloak y escaneo OWASP obligatorio en cada pipeline.",
+          "Fui responsable de la seguridad de la plataforma: criptografía de credenciales, identidad centralizada en el gateway con Keycloak y escaneo OWASP obligatorio en cada pipeline.",
           "Definí el estándar arquitectónico (hexagonal + DDD) en 6 microservicios y 9 SDKs Spring Boot auto-configurables, con gobierno de contratos (SemVer, ADRs) y fronteras verificadas por ArchUnit en cada build: cero drift de arquitectura entre PRs.",
           "Diseñé la mensajería asíncrona sobre RabbitMQ con patrones clave de resiliencia e idempotencia (outbox transaccional, envelope de evento canónico, procesamiento idempotente), para que ningún evento se pierda ni se procese dos veces.",
           "Implementé la observabilidad de la plataforma: tracing W3C de punta a punta y múltiples tableros en Grafana para la operación de los servicios.",
