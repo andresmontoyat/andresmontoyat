@@ -1,0 +1,122 @@
+{
+  "summary": {
+    "en": "Java Solution Architect and Tech Lead with 18+ years in backend engineering, 11+ of them leading teams of up to 45 people. I design and build Spring platforms (hexagonal microservices and event-driven systems on Kafka and RabbitMQ, secured with Keycloak, observable end to end and deployed on AWS, GCP and Azure) for fintech payments, digital identity, telecom and blockchain-verified ticketing. Certified Scrum Master; I also build the AI engineering system around my teams: executable standards, review agents and evals.",
+    "es": "Arquitecto de Soluciones Java y Tech Lead con más de 18 años en ingeniería backend, más de 11 liderando equipos de hasta 45 personas. Diseño y construyo plataformas Spring (microservicios hexagonales y sistemas orientados a eventos sobre Kafka y RabbitMQ, con Keycloak, observabilidad de punta a punta y despliegue en AWS, GCP y Azure) para pagos fintech, identidad digital, telecomunicaciones y tickets sobre blockchain. Scrum Master certificado; construyo el sistema de ingeniería con IA de mis equipos: estándares ejecutables, agentes revisores y evals."
+  },
+  "bullets": {
+    "intermedia-2026": {
+      "en": [
+        "Build the backend of a regulated electronic payment funds institution in Mexico: Java microservices with a general ledger, an in-house workflow engine and e-signatures, on hexagonal boundaries enforced by ArchUnit and a transactional outbox.",
+        "Built SPEI deposit intake and validation, with evidence stored before validation and hand-off to the workflow engine over RabbitMQ; refunds keep idempotency in Valkey with TTL and need no database of their own.",
+        "Redesigned notifications end to end and migrated the contract to v3 with expand/contract, running both versions side by side so no consumer faced a hard cutover.",
+        "Secured the platform by design: Keycloak realms and machine-to-machine clients, one service account per consumer, scope-based authorization, encryption at rest and hashed API keys."
+      ],
+      "es": [
+        "Construyo el backend de una institución de fondos de pago electrónico regulada en México: microservicios Java con libro mayor, motor de flujos propio y firmas electrónicas, con fronteras hexagonales verificadas por ArchUnit y outbox transaccional.",
+        "Construí la recepción y validación de abonos SPEI, con la evidencia guardada antes de validar y la integración con el motor de flujos por RabbitMQ; las devoluciones controlan la idempotencia en Valkey con TTL, sin base de datos propia.",
+        "Rediseñé las notificaciones de punta a punta y migré el contrato a v3 con expand/contract, con ambas versiones conviviendo para que ningún consumidor sufriera un corte abrupto.",
+        "Aseguré la plataforma desde el diseño: realms y clientes m2m en Keycloak, una cuenta de servicio por consumidor, autorización por scopes, cifrado en reposo y API keys con hash."
+      ]
+    },
+    "soldife-2026": {
+      "en": [
+        "Led an 8-person team (3 frontend, 3 backend, 2 QA): set the architecture, split and reviewed the work and owned the product from the Spring Boot backend to the React frontend.",
+        "Architected Mr. Yoker, a ticketing platform where every ticket is a W3C Verifiable Credential anchored on blockchain: tickets can't be forged or duplicated, and anyone can verify one without calling the issuer.",
+        "Set the hexagonal + DDD standard across 6 microservices and 9 Spring Boot SDKs, enforced by ArchUnit on every build: zero architecture drift between PRs.",
+        "Designed RabbitMQ messaging with a transactional outbox and idempotent consumers, so no event is lost or processed twice; automated delivery with GitHub Actions quality gates (tests, coverage, OWASP, ArchUnit)."
+      ],
+      "es": [
+        "Lideré un equipo de 8 personas (3 frontend, 3 backend, 2 QA): definí la arquitectura, repartí y revisé el trabajo y respondí por el producto del backend en Spring Boot al frontend en React.",
+        "Arquitecté Mr. Yoker, una plataforma de tickets donde cada entrada es una credencial verificable W3C anclada en blockchain: no se puede falsificar ni duplicar, y cualquiera la verifica sin consultar al emisor.",
+        "Definí el estándar hexagonal + DDD en 6 microservicios y 9 SDKs Spring Boot, verificado por ArchUnit en cada build: cero drift de arquitectura entre PRs.",
+        "Diseñé la mensajería en RabbitMQ con outbox transaccional y consumidores idempotentes: ningún evento se pierde ni se procesa dos veces; quality gates en GitHub Actions (tests, cobertura, OWASP, ArchUnit)."
+      ]
+    },
+    "f2x-2024": {
+      "en": [
+        "Eliminated duplicate charges in the Bancolombia payment flow by applying resilience and idempotency patterns on Kafka, resolving critical production incidents.",
+        "Designed and built membership and commission billing for every Flypass service, and the fuel payment flow, a new product in the Flypass app.",
+        "Built Grafana dashboards for the billing and payment flows and owned incident response for the backend services."
+      ],
+      "es": [
+        "Eliminé los cobros duplicados en el flujo de pagos con Bancolombia aplicando patrones de resiliencia e idempotencia sobre Kafka, resolviendo incidentes críticos en producción.",
+        "Diseñé y construí el cobro de membresías y comisiones de Flypass y el flujo de pago de gasolina, producto nuevo.",
+        "Creé tableros en Grafana para los flujos de cobro y pago y asumí la respuesta a incidentes del backend."
+      ]
+    },
+    "blerify-2023": {
+      "en": [
+        "Built multi-organization authentication and authorization with Keycloak for a LATAM digital-identity startup, with roles and permissions isolated per organization.",
+        "Implemented KrakenD as the API gateway, validating tokens at the edge before requests reach the services.",
+        "Designed the membership billing module and the blockchain-based voucher issuance component (Vert.x · Kotlin on GCP/Kubernetes)."
+      ],
+      "es": [
+        "Construí la autenticación y autorización multi-organización con Keycloak para una startup de identidad digital en LATAM, con roles y permisos aislados por organización.",
+        "Implementé KrakenD como API gateway, validando tokens en el borde antes de llegar a los servicios.",
+        "Diseñé el cobro de membresías y la emisión de vouchers sobre blockchain (Vert.x · Kotlin en GCP/Kubernetes)."
+      ]
+    },
+    "tul-2022": {
+      "en": [
+        "Built warehouse and inventory modules for Tul's B2C marketplace on hexagonal Spring Boot microservices on AWS, integrated through Kafka events with resilience patterns.",
+        "Implemented service security with Spring Security and production observability with CloudWatch and Mezmo; ran platform-wide code-quality reviews."
+      ],
+      "es": [
+        "Construí los módulos de bodegas e inventario del marketplace B2C de Tul: microservicios Spring Boot hexagonales en AWS, integrados por eventos en Kafka.",
+        "Implementé la seguridad con Spring Security y la observabilidad en producción con CloudWatch y Mezmo; conduje revisiones de calidad de código de la plataforma."
+      ]
+    },
+    "klever-2020": {
+      "en": [
+        "Led a cross-functional team of 8 through the platform transformation of MutualSER, a health insurer (EPS), from architecture to delivery.",
+        "Defined the PaaS architecture on AWS and reusable Keycloak/GCP security frameworks consumed by several product teams.",
+        "Built the Spring Boot backend and a React micro-frontend (Module Federation); mentored the team in Spring, SOLID and clean architecture."
+      ],
+      "es": [
+        "Lideré un equipo multidisciplinario de 8 personas en la transformación de la plataforma de MutualSER, una EPS, desde la arquitectura hasta la entrega.",
+        "Definí la arquitectura PaaS sobre AWS y frameworks reutilizables de seguridad con Keycloak/GCP consumidos por varios equipos de producto.",
+        "Construí el backend en Spring Boot y un microfrontend React (Module Federation); mentoría en Spring, SOLID y arquitectura limpia."
+      ]
+    },
+    "integral-2016": {
+      "en": [
+        "Led a 4-person team building products for the City of Medellín, Universidad de Medellín, Indumil and the Colombian Air Force.",
+        "Designed hexagonal systems for the City of Medellín (Atenea, Tienda Virtual), including their traceability and accountability reporting.",
+        "Led the migration of legacy systems to Spring Boot for Universidad de Medellín and the Air Force, integrating existing SOAP services with resilience patterns and Grafana observability."
+      ],
+      "es": [
+        "Lideré un equipo de 4 personas que desarrolló productos para la Alcaldía de Medellín, la Universidad de Medellín, Indumil y la Fuerza Aérea Colombiana.",
+        "Diseñé sistemas hexagonales para la Alcaldía de Medellín (Atenea, Tienda Virtual) con su reportería de trazabilidad.",
+        "Lideré la migración de sistemas legados a Spring Boot para la Universidad de Medellín y la FAC, integrando sus servicios SOAP con patrones de resiliencia y observabilidad en Grafana."
+      ]
+    }
+  },
+  "earlier": {
+    "title": {
+      "en": "Earlier Experience",
+      "es": "Experiencia Anterior"
+    },
+    "roles": {
+      "software-estrategico-2015": {
+        "en": "Led a 6-person team modernizing Matrix Tech's products on Spring Boot, RabbitMQ and Cassandra; built an SMS gateway and drove DevOps adoption.",
+        "es": "Lideré a 6 personas en la modernización de Matrix Tech sobre Spring Boot, RabbitMQ y Cassandra; construí un gateway SMS."
+      },
+      "tcs-2013": {
+        "en": "Led 45+ developers building Claro Perú's transactional self-service portal through to production; introduced Scrum and continuous integration.",
+        "es": "Lideré a más de 45 desarrolladores en el portal de autogestión de Claro Perú hasta producción; introduje Scrum y CI."
+      },
+      "path-2010": {
+        "en": "Designed geolocation, SMS and notification products and the company's AWS and CI/CD infrastructure.",
+        "es": "Diseñé productos de geolocalización, SMS y notificaciones, y la infraestructura AWS y CI/CD de la compañía."
+      },
+      "ceiba-2009": {
+        "en": "Built loan, policy and occupational-risk systems for Suramericana, Colombia's largest insurer, on Java EE and Oracle.",
+        "es": "Construí los sistemas de préstamos, pólizas y riesgos profesionales de Suramericana sobre Java EE y Oracle."
+      },
+      "mercurio-2007": {
+        "en": "Built a Transportation Management System that ran the daily operation of 25+ transport companies.",
+        "es": "Construí un sistema de gestión de transporte que sostenía la operación diaria de más de 25 transportadoras."
+      }
+    }
+  }
+}
