@@ -242,7 +242,7 @@ const HANDLERS = {
   'download cv': cmdCv,
   'curl cv': cmdCv,
   clear: () => ({ lines: [], clear: true }),
-  whoami: () => ({ lines: [[S('Carlos Andrés Montoya Tobón · Java Solution Architect & Tech Lead · Medellín, Colombia')]] }),
+  whoami: () => ({ lines: [[S('Carlos Andrés Montoya Tobón · Senior Java Developer · Medellín, Colombia')]] }),
   ls: (_, s) => ({ lines: [s.jobs.flatMap((j, i) => [S(i ? '  ' : ''), S(`${j.id}/`, '', show(j))])] }),
   'cat README.md': (_, s, { t }) => ({
     typed: true,

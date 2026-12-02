@@ -21,7 +21,7 @@ const photoUri = `data:image/webp;base64,${readFileSync(join(root, 'public/me-40
 
 export const STR = {
   en: {
-    title: 'Java Solution Architect & Tech Lead',
+    title: 'Senior Java Developer · Tech Lead & Architect',
     stack: 'Core stack',
     summary: 'Professional Summary',
     experience: 'Experience',
@@ -29,7 +29,7 @@ export const STR = {
     sites: 'Live Sites',
   },
   es: {
-    title: 'Arquitecto de Soluciones Java y Tech Lead',
+    title: 'Desarrollador Java Senior · Tech Lead y Arquitecto',
     stack: 'Stack principal',
     summary: 'Perfil Profesional',
     experience: 'Experiencia',

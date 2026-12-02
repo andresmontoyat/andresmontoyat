@@ -65,7 +65,7 @@ describe('en/index.astro entry splash (Container API)', () => {
     const result = await renderIndex()
     expect(result).toContain('Carlos Montoya')
     expect(result).toContain('Choose your path')
-    expect(result).toContain('Java Solution Architect &amp; Tech Lead · 18+ years.')
+    expect(result).toContain('Senior Java Developer · 18+ years.')
     expect(result).toContain('Play my career')
     expect(result).toContain('View portfolio')
   })
