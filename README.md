@@ -1,7 +1,7 @@
 <h1 align="center">Carlos Andrés Montoya</h1>
 
 <p align="center">
-  <b>Java Solution Architect · Tech Lead · Backend Engineer</b><br>
+  <b>Senior Java Developer · Tech Lead · Solution Architect</b><br>
   Medellín, Colombia · ES / EN · Remote
 </p>
 
@@ -13,7 +13,7 @@
 
 ---
 
-I design and build backend platforms on the Java and Spring ecosystem. **18+ years** in backend engineering, **11+ leading teams** of up to 45 people and nearly **7 as a solutions architect**, across transportation management, telecom self-service, fintech payments, digital identity and blockchain-verified ticketing.
+I build backends on the Java and Spring ecosystem. **18+ years** as a backend developer, plus **11+ leading teams** of up to 45 people and nearly **7 as a solutions architect**, across transportation management, telecom self-service, fintech payments, digital identity and blockchain-verified ticketing.
 
 - 🧱 **Architecture** — hexagonal microservices, DDD, event-driven systems on Kafka and RabbitMQ, built for resilience and idempotency
 - 🔐 **Security & observability** — Keycloak, OAuth2/OIDC, OpenTelemetry tracing and structured logs from day one

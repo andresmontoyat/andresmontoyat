@@ -11,7 +11,7 @@ describe('buildDocumentXml', () => {
     const { document } = buildDocumentXml('es')
 
     expect(document).toContain('Carlos Andrés Montoya Tobón')
-    expect(document).toContain('Arquitecto de Soluciones Java y Tech Lead')
+    expect(document).toContain('Desarrollador Java Senior · Tech Lead y Arquitecto')
   })
 
   it('should include visible roles when building the cv', () => {
