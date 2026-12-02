@@ -73,6 +73,14 @@ describe('Hero.astro CTAs (coverage-parity port)', () => {
     expect(result).toMatch(/href="https:\/\/github\.com\/andresmontoyat"[^>]*target="_blank"/)
   })
 
+  it('should link the blog in a new tab with a localized label', async () => {
+    const en = await renderHero('en')
+    const es = await renderHero('es')
+
+    expect(en).toMatch(/href="https:\/\/blog\.andresmontoyat\.dev\/"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*aria-label="Blog"/)
+    expect(es).toMatch(/href="https:\/\/blog\.andresmontoyat\.dev\/"[^>]*aria-label="Blog personal"/)
+  })
+
   it('no longer renders the old .docx download links', async () => {
     const result = await renderHero('en')
     expect(result).not.toMatch(/href="[^"]*\.docx"/)
