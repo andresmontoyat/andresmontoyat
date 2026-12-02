@@ -39,6 +39,12 @@ describe('BaseLayout Person JSON-LD (ASEO-01)', () => {
     expect(data.sameAs.some((s) => s.includes('linkedin.com'))).toBe(true)
   })
 
+  it('should list the blog in sameAs', () => {
+    const data = JSON.parse(match[1])
+
+    expect(data.sameAs).toContain('https://blog.andresmontoyat.dev/')
+  })
+
   it('describes a Colombian postal address', () => {
     const data = JSON.parse(match[1])
     expect(data.address['@type']).toBe('PostalAddress')
