@@ -27,22 +27,22 @@ const heroSource = readFileSync(new URL('./Hero.astro', import.meta.url), 'utf-8
 describe('Hero.astro copy (coverage-parity port)', () => {
   it('renders role-forward H1 via aria-label (EN)', async () => {
     const result = await renderHero('en')
-    expect(result).toContain('aria-label="Carlos Andrés Montoya Tobón — Java Solution Architect &amp; Tech Lead."')
+    expect(result).toContain('aria-label="Carlos Andrés Montoya Tobón — Senior Java Developer · Tech Lead &amp; Architect."')
   })
 
   it('renders role-forward H1 via aria-label (ES)', async () => {
     const result = await renderHero('es')
-    expect(result).toContain('aria-label="Carlos Andrés Montoya Tobón — Arquitecto de Soluciones Java y Tech Lead."')
+    expect(result).toContain('aria-label="Carlos Andrés Montoya Tobón — Desarrollador Java Senior · Tech Lead y Arquitecto."')
   })
 
   it('renders the punchy lead (EN)', async () => {
     const result = await renderHero('en')
-    expect(result).toMatch(/payments, digital identity, telecom/)
+    expect(result).toMatch(/I build Java backends on Spring — payments, digital identity, telecom/)
   })
 
   it('renders the punchy lead (ES)', async () => {
     const result = await renderHero('es')
-    expect(result).toMatch(/pagos, identidad digital, telecom/)
+    expect(result).toMatch(/Construyo backends Java sobre Spring —pagos, identidad digital, telecom/)
   })
 })
 
