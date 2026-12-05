@@ -1,6 +1,8 @@
 import {
   nearestBiome, tileNameFor, avatarFrame, pathTileName, waterTileName, PATH_THRESHOLD, AVATAR_LAYERS,
 } from './tiles.js'
+import { drawSkillToast } from './skillToast.js'
+import { skillsOf } from '../progress.js'
 import { BIOMES } from '../world/biomes.js'
 import { drawAmbient, swayOffset, DAY_LEN } from './ambient.js'
 import { animFrame, animIndex, clipFrame, hashPhase } from './anim.js'
@@ -608,6 +610,19 @@ export function eraLabel(bi, lang) {
   return bi
 }
 
+// Houses completed (host talked to) out of the houses on the map, and the stack that earned.
+export function progressLabel(state) {
+  const { world, lang } = state
+  const done = (state.progress && state.progress.done) || []
+  const total = world.sites.length
+  const completed = world.sites.filter(s => done.includes(s.id)).length
+  const stack = skillsOf(done, state.entries || []).length
+  const unlocked = state.revealed ? `  +${world.hiddenSites.length}\u{1F513}` : ''
+  // 56px from the right edge clears the mute button WorldRpg.jsx overlays in that corner.
+  const label = lang === 'es' ? 'casas' : 'houses'
+  return `${label} ${completed}/${total} · stack ${stack}${unlocked}`
+}
+
 // Top-left: current era label (biome under the avatar). Top-right: discovery progress —
 // visible sites seen so far, plus a "+K🔓" once the Konami reveal has unlocked the hidden
 // sideProjects sites, so recruiters get a sense of completion/discoverability at a glance.
@@ -616,13 +631,9 @@ function drawHud(ctx, state) {
   const bi = nearestBiome(regionsWithFarm(world), state.player.x, state.player.y)
   drawHudChip(ctx, eraLabel(bi, lang), 10, 'left')
 
-  const total = world.sites.length
-  const seen = world.sites.filter(s => s.seen).length
-  const unlocked = state.revealed ? `  +${world.hiddenSites.length}\u{1F513}` : ''
-  // 56px from the right edge clears the mute button WorldRpg.jsx overlays in that corner.
-  const label = lang === 'es' ? 'sitios' : 'sites'
-  drawHudChip(ctx, `${label} ${seen}/${total}${unlocked}`, viewportOf(ctx).w - 56, 'right')
+  drawHudChip(ctx, progressLabel(state), viewportOf(ctx).w - 56, 'right')
 }
+
 
 // World-space Y offset (above the normal follow-cam) the intro's camera descends from — a
 // "sky" view of the farm before intro.camY() eases it down to the real cam.y over the intro's
@@ -676,6 +687,7 @@ export function render2d(ctx, state, cam) {
     drawParticles(ctx, state, drawCam)
     if (outdoors) drawNightOverlay(ctx, state)
     if (outdoors) drawHud(ctx, state)
+    if (state.toast) drawSkillToast(ctx, state.toast, state.lang, viewportOf(ctx).w)
   }
   drawDialog(ctx, state, sceneCam)
   drawFade(ctx, state)

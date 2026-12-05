@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import CareerFinale from './CareerFinale'
 
 // Props-based React island (locale via prop, matching CareerGame/Experience islands) — the
 // World RPG top-down explorer. Ships as a click-to-load cover so the game engine (rAF loop,
@@ -130,6 +131,7 @@ export default function WorldRpg({ locale }) {
   const lang = locale
   const [started, setStarted] = useState(false)
   const [muted, setMuted] = useState(false)
+  const [finale, setFinale] = useState(null)
   // Tracks the in-game language, which can flip independently of the `locale` prop via the
   // in-game L shortcut (see worldRpg.js's onLanguage callback) — keeps cover copy, D-pad
   // aria-labels, and the mute label in sync with what the player actually toggled to.
@@ -151,9 +153,10 @@ export default function WorldRpg({ locale }) {
     let detachResize = null
 
     async function mount() {
-      const [{ createWorldRpg, canControl }, { default: experience }, { default: placements },
+      const [{ createWorldRpg, canControl }, { defaultStorage }, { default: experience }, { default: placements },
         { default: clips }, { default: authoredTiles }, { default: interactables }] = await Promise.all([
         import('../../game/worldRpg.js'),
+        import('../../game/save.js'),
         import('../../data/experience.json'),
         import('../../data/placements.json'),
         import('../../data/clips.json'),
@@ -178,6 +181,8 @@ export default function WorldRpg({ locale }) {
         interactables,
         lang,
         onLangChange: setUiLang,
+        storage: defaultStorage(),
+        onFinale: setFinale,
       })
       gameRef.current = game
       // Dev-only handle for Playwright e2e assertions — never ships to production
@@ -289,6 +294,13 @@ export default function WorldRpg({ locale }) {
       >
         {muted ? '🔇' : '🔊'}
       </button>
+      {finale && (
+        <CareerFinale
+          summary={finale}
+          lang={uiLang}
+          onClose={() => { setFinale(null); canvasRef.current?.focus() }}
+        />
+      )}
     </div>
   )
 }

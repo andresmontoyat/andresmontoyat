@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js'
 import { PLAYER_BOX } from '../engine/topdown.js'
 import {
   nearestPathDist, nearestRoadDist, visibleTileRange, eraLabel, drawAuthoredTiles, drawTransformed,
-  buildingDrawable, proceduralRoads, proceduralPonds, eraWash, drawDialog, drawFade, avatarSize, drawAvatar, dialogRect, viewportOf,
+  buildingDrawable, proceduralRoads, proceduralPonds, eraWash, drawDialog, drawFade, avatarSize, drawAvatar, dialogRect, viewportOf, progressLabel,
 } from './scene2d.js'
 import { createDialog, bulletSource, paginate, DIALOG_FONT } from './dialog.js'
 
@@ -442,5 +442,22 @@ describe('drawAvatar', () => {
   it('keeps the outdoor size outside', () => {
     const [c] = drawn({})
     expect(c).toEqual({ x: 300 - CONFIG.avatar.width / 2, y: 200 - CONFIG.avatar.height / 2, w: CONFIG.avatar.width, h: CONFIG.avatar.height })
+  })
+})
+
+describe('progressLabel', () => {
+  const entries = [{ id: 'a', tech: ['Java', 'Kafka'] }, { id: 'b', tech: ['Java', 'AWS'] }]
+  const world = { sites: [{ id: 'a' }, { id: 'b' }], hiddenSites: [] }
+
+  it('should count completed houses and the stack they earned', () => {
+    const state = { world, lang: 'en', entries, progress: { done: ['a'] } }
+
+    expect(progressLabel(state)).toBe('houses 1/2 · stack 2')
+  })
+
+  it('should label the houses in spanish', () => {
+    const state = { world, lang: 'es', entries, progress: { done: ['a', 'b'] } }
+
+    expect(progressLabel(state)).toBe('casas 2/2 · stack 3')
   })
 })

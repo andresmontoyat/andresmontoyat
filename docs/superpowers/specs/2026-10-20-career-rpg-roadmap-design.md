@@ -89,6 +89,7 @@ ese empleo, en EN y ES; funciona con teclado y táctil; se mantiene el objetivo 
 
 ### Fase 3 — Skills como recompensa
 
+- Una casa se completa al hablar con su anfitrión (`npc:host`); una casa sin interior, al abrir su ficha.
 - Al completar una casa, el jugador gana las tecnologías de ese trabajo (`tech[]` de `experience.json`).
 - El HUD muestra el stack que crece, agrupado (lenguajes, frameworks, datos, cloud, seguridad).
 - Las primeras veces se destacan, por ejemplo "primera vez con Kafka · Tul 2022".
@@ -98,9 +99,10 @@ visibles; ninguna skill aparece si no está en los datos.
 
 ### Fase 4 — Guardar partida y final
 
-- Guardar en `localStorage` las casas vistas, las skills, la posición y el idioma. Leer y escribir
+- Guardar en `localStorage` (`cam-game-v1`) las casas completadas y la posición exterior. Las skills se
+  derivan de las casas, y el idioma lo fija la página (`/en/game` o `/es/game`), así que no se guardan. Leer y escribir
   protegidos con `try/catch`: en una ventana privada el juego empieza de cero, sin fallar.
-- Al llegar a 11 de 11: escena final con resumen (años, roles, stack) y dos botones: **descargar CV** y
+- Al completar todas las casas del mapa (hoy 11; la 12 cuenta en cuanto tenga puerta): escena final con resumen (años, roles, stack) y dos botones: **descargar CV** y
   **contactar**.
 
 **Aceptación:** recargar a mitad del recorrido conserva el progreso; borrar el almacenamiento reinicia sin
