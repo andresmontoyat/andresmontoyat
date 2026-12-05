@@ -433,3 +433,119 @@ describe('nearestInteractable', () => {
     expect(nearestInteractable({ x: 130, y: 200 }, world, 200).entry).toBe(world.reads[0])
   })
 })
+
+// Phases 3 and 4: talking to a house's host completes it, earns its stack and is saved.
+function memoryStorage(initial = null) {
+  const data = initial ? { 'cam-game-v1': JSON.stringify(initial) } : {}
+  return { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = v }, data }
+}
+const saved = storage => JSON.parse(storage.data['cam-game-v1'])
+function progressGame({ storage = memoryStorage(), onFinale } = {}) {
+  const loader = () => Promise.resolve({ data: interiorData(), atlas: INTERIOR_ATLAS })
+  const g = createWorldRpg({
+    canvas: null, experience, ...MAP, sideProjects: [], lang: 'en', storage, onFinale,
+    interiorIds: new Set(['tul-2022']), loadInterior: loader, loadSheet: () => Promise.resolve(FAKE_SPRITES),
+  })
+  return { g, storage, site: g.state.world.sites.find(s => s.id === 'tul-2022') }
+}
+function closeDialog(state) {
+  while (state.dialog.isOpen()) state.dialog.advance()
+}
+
+describe('worldRpg progress and save', () => {
+  it('should complete the house and earn its stack when the player talks to the host', async () => {
+    const t = progressGame()
+    await enterTul(t)
+    standAt(t.g.state, HOST)
+
+    t.g.interact()
+
+    expect(t.g.state.progress.done).toEqual(['tul-2022'])
+    expect(t.g.state.toast.gained.map(s => s.tech)).toEqual(TUL.tech)
+  })
+
+  it('should not complete the house when the player only reads a lectern', async () => {
+    const t = progressGame()
+    await enterTul(t)
+    standAt(t.g.state, { x: READS[0][0], y: READS[0][1] })
+
+    t.g.interact()
+
+    expect(t.g.state.progress.done).toEqual([])
+  })
+
+  it('should complete a house without an interior when its card opens', () => {
+    const t = progressGame()
+    const other = t.g.state.world.sites.find(s => s.id !== 'tul-2022')
+    standAt(t.g.state, doorPoint(other))
+
+    t.g.interact()
+
+    expect(t.g.state.progress.done).toEqual([other.id])
+  })
+
+  it('should save the completed houses when a house is completed', async () => {
+    const t = progressGame()
+    await enterTul(t)
+    standAt(t.g.state, HOST)
+
+    t.g.interact()
+
+    expect(saved(t.storage).done).toEqual(['tul-2022'])
+  })
+
+  it('should save the door as the position when the player leaves a house', async () => {
+    const t = progressGame()
+    await enterTul(t)
+    standAt(t.g.state, EXIT)
+
+    t.g.interact()
+    settle(t.g.state)
+
+    expect(saved(t.storage).pos).toEqual(doorPoint(t.site))
+  })
+
+  it('should restore the completed houses and the position from a saved game', () => {
+    const pos = { x: 900, y: 700 }
+    const t = progressGame({ storage: memoryStorage({ done: ['tul-2022', 'gone-job'], pos }) })
+
+    expect(t.g.state.progress.done).toEqual(['tul-2022'])
+    expect(t.site.seen).toBe(true)
+    expect([t.g.state.player.x, t.g.state.player.y]).toEqual([pos.x, pos.y])
+  })
+
+  it('should start a fresh game when there is no storage', () => {
+    const g = createWorldRpg({ canvas: null, experience, ...MAP, sideProjects: [], lang: 'en', storage: null })
+
+    expect(g.state.progress.done).toEqual([])
+  })
+
+  it('should show the finale once the last house is completed and its dialog is closed', () => {
+    const onFinale = vi.fn()
+    const all = experience.entries.filter(e => e.visible !== false).map(e => e.id)
+    const t = progressGame({ storage: memoryStorage({ done: all.filter(id => id !== 'mercurio-2007') }), onFinale })
+    const last = t.g.state.world.sites.find(s => s.id === 'mercurio-2007')
+    standAt(t.g.state, doorPoint(last))
+
+    t.g.interact()
+    update(t.g.state, {}, 1.6)
+    expect(onFinale).not.toHaveBeenCalled()
+    closeDialog(t.g.state)
+    update(t.g.state, {}, 1.6)
+    update(t.g.state, {}, 1.6)
+
+    expect(onFinale).toHaveBeenCalledTimes(1)
+    expect(onFinale.mock.calls[0][0].roles).toBe(t.g.state.world.sites.length)
+    expect(saved(t.storage).finaleSeen).toBe(true)
+  })
+
+  it('should not show the finale again when a finished game is reloaded', () => {
+    const onFinale = vi.fn()
+    const all = experience.entries.filter(e => e.visible !== false).map(e => e.id)
+    const t = progressGame({ storage: memoryStorage({ done: all, finaleSeen: true }), onFinale })
+
+    update(t.g.state, {}, 1.6)
+
+    expect(onFinale).not.toHaveBeenCalled()
+  })
+})

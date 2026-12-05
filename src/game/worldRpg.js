@@ -28,6 +28,8 @@ import { DAY_LEN } from './render/ambient.js'
 import { createIntro } from './intro.js'
 import { createMusic } from './audio/music.js'
 import { createAudio, initAudio, setMuted, sfx } from './audio/sfx.js'
+import { completeSite, isCareerComplete, careerSummary } from './progress.js'
+import { loadGame, saveGame } from './save.js'
 
 const STEP_RATE = CONFIG.avatar.stepRate
 const FOOTSTEP_EVERY = 14
@@ -172,12 +174,36 @@ export function update(state, input, dtChars) {
   state.shake *= 0.9
   state.critters = updateCritters(state.critters, dtChars, state.clock)
   state.npcs = updateNpcs(state.npcs, state.clock)
+  updateProgress(state)
+}
+
+// How often (in clock units, ~96 a second) the outdoor position is written to the save slot.
+const AUTOSAVE_EVERY = 300
+// How long the "new skills" toast stays up, in the same clock units.
+export const TOAST_LEN = 420
+
+// The finale waits for the last house's dialog to close, so the player reads that host first.
+function updateProgress(state) {
+  const { hooks } = state
+  if (!hooks) return
+  if (state.toast && state.clock - state.toast.born > TOAST_LEN) state.toast = null
+  if (state.finalePending && !state.dialog.isOpen() && !state.fade) {
+    state.finalePending = false
+    state.finaleSeen = true
+    hooks.persist()
+    hooks.onFinale(hooks.summary())
+  }
+  if (!state.scene && state.clock - (state.savedAt || 0) > AUTOSAVE_EVERY) {
+    state.savedAt = state.clock
+    hooks.persist()
+  }
 }
 
 export function createWorldRpg({
   canvas, experience, sideProjects = [], lang = 'es', onLangChange, placements = [], clips = {},
   authoredTiles = null, interactables = [],
   interiorIds = adoptedInteriorIds(), loadInterior: load = loadInterior, loadSheet = loadSprites,
+  storage = null, onFinale = () => {}, nowYear = new Date().getFullYear(),
 }) {
   const authored = buildAuthoredIndex(authoredTiles)
   // interactables.json: what the authored map says the world CONTAINS, as opposed to what it looks
@@ -235,6 +261,38 @@ export function createWorldRpg({
     pending: null,
     camSnap: false,
   }
+  const visibleEntries = experience.entries.filter(e => e.visible !== false)
+  const save = loadGame(storage)
+  const outdoorWorld = () => (state.scene ? state.scene.outside.world : state.world)
+  const outdoorPos = () => {
+    const p = state.scene ? state.scene.outside.player : state.player
+    return { x: p.x, y: p.y }
+  }
+  state.entries = visibleEntries
+  state.progress = { done: save.done.filter(id => visibleEntries.some(e => e.id === id)) }
+  state.finaleSeen = save.finaleSeen
+  state.finalePending = false
+  state.toast = null
+  world.sites.forEach(s => { if (state.progress.done.includes(s.id)) s.seen = true })
+  if (save.pos && save.pos.x < world.worldW && save.pos.y < world.worldH) Object.assign(state.player, save.pos)
+  state.hooks = {
+    persist: () => saveGame(storage, { done: state.progress.done, pos: outdoorPos(), finaleSeen: state.finaleSeen }),
+    onFinale,
+    summary: () => careerSummary(state.progress.done, visibleEntries.filter(e => outdoorWorld().sites.some(s => s.id === e.id)), nowYear),
+  }
+
+  // Talking to a house's host (or reading the card of a house with no interior) completes it.
+  function complete(site) {
+    const entry = visibleEntries.find(e => e.id === site.id)
+    if (!entry || state.progress.done.includes(entry.id)) return
+    const { done, gained } = completeSite(state.progress.done, entry, visibleEntries)
+    state.progress = { done }
+    if (gained.length) state.toast = { gained, co: entry.company, born: state.clock }
+    const siteIds = outdoorWorld().sites.map(s => s.id)
+    if (isCareerComplete(done, siteIds) && !state.finaleSeen) state.finalePending = true
+    state.hooks.persist()
+  }
+
   const konami = createKonami()
   const input = createTopdownInput()
   // Exposed so a hosting UI (the WorldRpg React island) can wire its own touch D-pad to the
@@ -262,13 +320,13 @@ export function createWorldRpg({
       .catch(err => {
         // A house whose interior fails to arrive still has its card: the player never hits a wall.
         console.warn(`interior ${site.id} failed to load, showing its card`, err)
-        switchWhenDark(state, () => state.dialog.open(site))
+        switchWhenDark(state, () => { state.dialog.open(site); complete(site) })
       })
   }
 
   function leave() {
     crossDoor(state)
-    switchWhenDark(state, () => leaveInterior(state))
+    switchWhenDark(state, () => { leaveInterior(state); state.hooks.persist() })
   }
 
   function interactOutside() {
@@ -278,6 +336,7 @@ export function createWorldRpg({
     sfx(state.audio, 'confirm')
     if (interiorIds.has(s.id)) return enter(s)
     state.dialog.open(s)
+    complete(s)
     return undefined
   }
 
@@ -287,6 +346,7 @@ export function createWorldRpg({
     if (hit.kind === 'exit') { leave(); return }
     const { site, id } = state.scene
     state.dialog.open(hit.kind === 'host' ? siteSource(site) : bulletSource(entryOf(id), Number(hit.entry.id)))
+    if (hit.kind === 'host') complete(site)
     sfx(state.audio, 'confirm')
   }
 
@@ -368,6 +428,7 @@ export function createWorldRpg({
     loop.start()
   }
   function stop() {
+    state.hooks.persist()
     if (loop) loop.stop()
     input.detach()
     if (detachPointer) detachPointer()
