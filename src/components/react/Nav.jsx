@@ -3,6 +3,10 @@ import { createPortal } from 'react-dom'
 import translations from '../../i18n/translations'
 import useActiveSection from '../../hooks/useActiveSection'
 import ThemeToggle from './ThemeToggle'
+import SeasonToggle from './SeasonToggle'
+import SeasonCanvas from './SeasonCanvas'
+import SeasonDecor from './SeasonDecor'
+import useSeason from '../../seasonal/useSeason'
 
 // Single source of truth for primary navigation (Phase 9 review WR-07).
 // SECTION_IDS (scroll-spy), DesktopNav and MobileMenu all derive from this list.
@@ -25,6 +29,8 @@ export default function Nav({
   const t = translations[locale]
   const [menuOpen, setMenuOpen] = useState(false)
   const activeSection = useActiveSection(SECTION_IDS)
+  const seasonal = useSeason()
+  const showSeason = seasonal.season && !seasonal.hidden && !seasonal.reduced
 
   return (
     <header data-game-interactive className="sticky top-0 z-50 backdrop-blur-md bg-ink-900/70 border-b border-ink-600">
@@ -33,6 +39,7 @@ export default function Nav({
         <Logomark />
         <DesktopNav t={t} activeSection={activeSection} hrefGame={hrefGame} />
         <div className="hidden md:flex items-center gap-2">
+          <SeasonToggle seasonal={seasonal} t={t} />
           <ThemeToggle t={t} />
           <LangPill lang={lang} t={t} hrefEn={hrefEn} hrefEs={hrefEs} />
         </div>
@@ -60,7 +67,10 @@ export default function Nav({
         hrefEs={hrefEs}
         hrefGame={hrefGame}
         activeSection={activeSection}
+        seasonal={seasonal}
       />
+      {showSeason && <SeasonCanvas season={seasonal.season} />}
+      {seasonal.season && !seasonal.hidden && <SeasonDecor season={seasonal.season} t={t} />}
     </header>
   )
 }
@@ -211,7 +221,7 @@ function ProgressBar() {
 }
 
 function MobileMenu({
-  open, onClose, t, lang, hrefEn, hrefEs, hrefGame, activeSection,
+  open, onClose, t, lang, hrefEn, hrefEs, hrefGame, activeSection, seasonal,
 }) {
   // SSR-safe portal: render nothing until mounted so the first client render
   // matches the server (both null) — a document-existence guard alone renders
@@ -256,6 +266,7 @@ function MobileMenu({
       </button>
       <div className="h-full flex flex-col items-center justify-center gap-8 px-6">
         <div className="mb-10 flex items-center gap-2">
+          <SeasonToggle seasonal={seasonal} t={t} />
           <ThemeToggle t={t} />
           <LangPill lang={lang} t={t} hrefEn={hrefEn} hrefEs={hrefEs} />
         </div>

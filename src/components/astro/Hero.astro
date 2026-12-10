@@ -129,7 +129,7 @@ const blogAria = locale === 'es' ? 'Blog personal' : 'Blog'
           </div>
         </div>
         <dl class="mt-10 grid grid-cols-3 sm:flex sm:divide-x sm:divide-ink-400 [&>div]:sm:px-8 [&>div:first-child]:sm:pl-0 motion-safe:opacity-0 motion-safe:animate-fade-in" style="animation-delay: 450ms; animation-fill-mode: forwards; animation-duration: 500ms;">
-          <div>
+          <div class="relative" data-season="candles">
             <dt class="sr-only">{t.stats.years}</dt>
             <dd class="text-2xl sm:text-3xl font-extrabold leading-none bg-brand-gradient bg-clip-text text-transparent tabular-nums" data-count-up={yearsStat.target} data-count-up-template={yearsStat.template}>18+</dd>
             <dd class="mt-1.5 text-[11px] font-mono text-muted uppercase tracking-widest" aria-hidden="true">{t.stats.years}</dd>
@@ -164,7 +164,7 @@ const blogAria = locale === 'es' ? 'Blog personal' : 'Blog'
         </div>
         <figcaption class="absolute -left-6 -bottom-5 rounded-xl border border-ink-400 bg-ink-900/90 backdrop-blur-md px-4 py-3 font-mono text-xs shadow-brand">
           <span class="text-muted">~ $</span> <span class="text-text">whoami</span><br />
-          <span class="text-brand">→ {t.hero.whoami}</span>
+          <span class="text-brand">→ <span data-season="whoami">{t.hero.whoami}</span></span>
         </figcaption>
       </figure>
     </div>

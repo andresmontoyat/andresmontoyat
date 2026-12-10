@@ -649,3 +649,23 @@ main:focus {
     -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
   }
 }
+
+/* Seasonal props (src/components/react/SeasonDecor.jsx): motion only when the visitor allows it. */
+@keyframes season-flicker {
+  0%, 100% { transform: scaleY(1); opacity: 1; }
+  50% { transform: scaleY(0.78); opacity: 0.85; }
+}
+@keyframes season-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(9px); }
+}
+@keyframes season-smoke {
+  from { transform: translateY(0); opacity: 0.7; }
+  to { transform: translateY(-3px); opacity: 0; }
+}
+.season-flicker { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .season-flicker { animation: season-flicker 0.35s ease-in-out infinite; }
+  .season-bob { animation: season-bob 3.2s ease-in-out infinite; }
+  .season-smoke { transform-box: fill-box; animation: season-smoke 1.2s ease-out forwards; }
+}
