@@ -118,31 +118,76 @@ function drawGarlandWire(ctx, view, top, isLight) {
   ctx.stroke()
 }
 
-function drawBulb(ctx, i, top, time, mouse, isLight) {
-  const bx = BULB_SPACING * (i + 0.5)
-  const by = top + 1 + SAG
-  const near = Math.hypot(mouse.x - bx, mouse.y - by) < 70
+// A bright pulse runs along the string every CHASE_EVERY seconds, on top of each bulb's own twinkle.
+export const CHASE_SPEED = 14
+export const BULB_FLOOR = 0.3
+const CHASE_EVERY = 9
+const LIGHT_REACH = 120
+
+export function bulbIntensity(i, time, isNear) {
+  if (isNear) return 1
   const twinkle = 0.5 + 0.5 * Math.sin(time * (1.1 + (i % 5) * 0.37) + i * 1.7)
-  const color = BULB_COLORS[i % BULB_COLORS.length]
+  const head = (time % CHASE_EVERY) * CHASE_SPEED
+  const chase = Math.max(0, 1 - Math.abs(i - head) / 2.5)
+  return Math.min(1, BULB_FLOOR + 0.45 * twinkle + 0.75 * chase)
+}
+
+const rgba = (hex, a) => {
+  const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))
+  return `rgba(${r},${g},${b},${a})`
+}
+
+// The pool of coloured light a bulb throws on the page below it.
+function drawBulbLight(ctx, { x, y, color, level }, isLight) {
+  const reach = LIGHT_REACH * (0.55 + 0.45 * level)
+  const peak = (isLight ? 0.16 : 0.32) * level
+  const glow = ctx.createRadialGradient(x, y, 2, x, y + reach * 0.35, reach)
+  glow.addColorStop(0, rgba(color, peak))
+  glow.addColorStop(0.45, rgba(color, peak * 0.35))
+  glow.addColorStop(1, rgba(color, 0))
+  ctx.fillStyle = glow
+  ctx.fillRect(x - reach, y - reach * 0.4, reach * 2, reach * 1.8)
+}
+
+function drawBulbGlass(ctx, { x, y, color, level }, isLight) {
   ctx.fillStyle = isLight ? '#475569' : '#64748b'
-  ctx.fillRect(bx - 1.5, by - 1, 3, 3)
-  ctx.globalAlpha = near ? 1 : 0.45 + 0.45 * twinkle
+  ctx.fillRect(x - 1.5, y - 7, 3, 3)
+  ctx.globalAlpha = 0.35 + 0.65 * level
   ctx.shadowColor = color
-  ctx.shadowBlur = near ? 22 : 6 + 10 * twinkle
+  ctx.shadowBlur = 6 + 20 * level
   ctx.fillStyle = color
   ctx.beginPath()
-  ctx.ellipse(bx, by + 6, 3.2, 4.6, 0, 0, TAU)
+  ctx.ellipse(x, y, 3.2, 4.6, 0, 0, TAU)
   ctx.fill()
   ctx.shadowBlur = 0
+  ctx.fillStyle = `rgba(255,255,255,${0.7 * level})`
+  ctx.beginPath()
+  ctx.arc(x - 1, y - 1.6, 1.1, 0, TAU)
+  ctx.fill()
   ctx.globalAlpha = 1
+}
+
+function bulbsOf(view, top, time, mouse) {
+  return Array.from({ length: Math.ceil(view.w / BULB_SPACING) }, (_, i) => {
+    const x = BULB_SPACING * (i + 0.5)
+    const y = top + 7 + SAG
+    const isNear = Math.hypot(mouse.x - x, mouse.y - y) < 70
+    return {
+      x, y, color: BULB_COLORS[i % BULB_COLORS.length], level: bulbIntensity(i, time, isNear),
+    }
+  })
 }
 
 function drawGarland(ctx, view, time, mouse, isLight) {
   const header = document.querySelector('header')
   const top = header ? header.getBoundingClientRect().bottom : 0
+  const bulbs = bulbsOf(view, top, time, mouse)
   ctx.save()
+  ctx.globalCompositeOperation = isLight ? 'multiply' : 'lighter'
+  bulbs.forEach(b => drawBulbLight(ctx, b, isLight))
+  ctx.globalCompositeOperation = 'source-over'
   drawGarlandWire(ctx, view, top, isLight)
-  for (let i = 0; i < Math.ceil(view.w / BULB_SPACING); i += 1) drawBulb(ctx, i, top, time, mouse, isLight)
+  bulbs.forEach(b => drawBulbGlass(ctx, b, isLight))
   ctx.restore()
 }
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ageOn } from './age.js'
-import { nextDarkness, IDLE_AFTER, WAKE_DELAY } from './scene.js'
+import {
+  nextDarkness, IDLE_AFTER, WAKE_DELAY, bulbIntensity, CHASE_SPEED, BULB_FLOOR,
+} from './scene.js'
 import { createKeywordWatcher, KEYWORDS } from './keywords.js'
 import {
   createPile, depthAt, landAt, sweepAt, COL, MAX_DEPTH,
@@ -143,5 +145,23 @@ describe('nextDarkness', () => {
   it('should say it woke once the page is light again', () => {
     expect(nextDarkness({ dark: 0.01, wake: WAKE_DELAY + 2 }, IDLE_AFTER + 60, 0.1))
       .toEqual({ dark: 0, wake: null, woke: true })
+  })
+})
+
+describe('bulbIntensity', () => {
+  const headAt = (bulb) => bulb / CHASE_SPEED
+
+  it('lights a bulb fully while the pointer is near it', () => {
+    expect(bulbIntensity(3, 0.4, true)).toBe(1)
+  })
+
+  it('lights the bulb under the chase head fully', () => {
+    expect(bulbIntensity(10, headAt(10), false)).toBe(1)
+  })
+
+  it('keeps a bulb far from the chase glowing between its floor and the chase peak', () => {
+    const level = bulbIntensity(30, headAt(10), false)
+    expect(level).toBeGreaterThanOrEqual(BULB_FLOOR)
+    expect(level).toBeLessThan(1)
   })
 })
