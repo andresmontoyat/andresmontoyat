@@ -49,8 +49,11 @@ describe('Contact.astro (Container API)', () => {
     expect(result).toContain('Reach out')
     expect(result).toContain('connect')
     expect(result).toContain('See code')
-    expect(result).toContain('href="https://blog.andresmontoyat.dev/"')
-    expect(result).toContain('Read my notes')
+  })
+
+  it('does not offer the blog as a contact channel', async () => {
+    const result = await renderContact('en')
+    expect(result).not.toContain('blog.andresmontoyat.dev')
   })
 
   it('renders Spanish copy when locale is es', async () => {
