@@ -1,96 +1,216 @@
 {
-  "label": { "en": "Projects", "es": "Proyectos" },
-  "h2": { "en": "Selected work", "es": "Trabajo destacado" },
+  "label": {
+    "en": "Projects",
+    "es": "Proyectos"
+  },
+  "h2": {
+    "en": "Selected work",
+    "es": "Trabajo destacado"
+  },
   "intro": {
     "en": "A focused look at the systems I have shipped recently.",
     "es": "Una mirada enfocada a los sistemas que he entregado recientemente."
   },
-  "ctaLive": { "en": "View Live", "es": "Ver sitio" },
-  "ctaGithub": { "en": "GitHub", "es": "GitHub" },
-  "featuredLabel": { "en": "Featured", "es": "Destacado" },
-  "statusLive": { "en": "Live", "es": "En vivo" },
-  "statusClient": { "en": "Client", "es": "Cliente" },
-  "privateNote": { "en": "Private client code", "es": "Código privado de cliente" },
+  "ctaLive": {
+    "en": "View Live",
+    "es": "Ver sitio"
+  },
+  "ctaGithub": {
+    "en": "GitHub",
+    "es": "GitHub"
+  },
+  "statusLive": {
+    "en": "Live",
+    "es": "En vivo"
+  },
+  "privateNote": {
+    "en": "Private client code",
+    "es": "Código privado de clientes"
+  },
   "projects": [
     {
       "id": "mr-yoker",
-      "domain": { "en": "Ticketing · Blockchain", "es": "Ticketing · Blockchain" },
+      "domain": {
+        "en": "Ticketing · Blockchain",
+        "es": "Ticketing · Blockchain"
+      },
       "icon": "🎫",
-      "featured": true,
-      "title": { "en": "Mr. Yoker", "es": "Mr. Yoker" },
+      "title": {
+        "en": "Mr. Yoker",
+        "es": "Mr. Yoker"
+      },
       "desc": {
         "en": "Secure ticket-purchasing system built on blockchain, issuing W3C verifiable credentials for each ticket to guarantee authenticity and prevent fraud.",
         "es": "Sistema de compra de tickets seguros sobre blockchain, que emite credenciales verificables W3C por cada ticket para garantizar autenticidad y prevenir fraude."
       },
-      "tech": ["Java", "Spring Boot", "Blockchain", "W3C Verifiable Credentials", "Cryptography"],
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "Blockchain",
+        "W3C Verifiable Credentials",
+        "Cryptography"
+      ],
       "liveUrl": null,
-      "githubUrl": null
-    },
-    {
-      "id": "llevape",
-      "domain": { "en": "Logistics", "es": "Logística" },
-      "icon": "🏬",
-      "title": { "en": "Llevape", "es": "Llevape" },
-      "desc": {
-        "en": "Designed the architecture and components for a warehouse-management system in Peru — Keycloak-secured, Spring Boot with Kotlin and Java on Gradle, backed by PostgreSQL.",
-        "es": "Diseñé la arquitectura y los componentes para un sistema de gestión de warehouses en Perú — seguridad con Keycloak, Spring Boot con Kotlin y Java sobre Gradle, respaldado por PostgreSQL."
-      },
-      "tech": ["Kotlin", "Java", "Spring Boot", "Keycloak", "Gradle", "PostgreSQL"],
-      "liveUrl": null,
-      "githubUrl": null
+      "githubUrl": null,
+      "kind": "client",
+      "role": {
+        "en": "Architect",
+        "es": "Arquitecto"
+      }
     },
     {
       "id": "mutual-ser",
-      "domain": { "en": "Healthcare", "es": "Salud" },
+      "domain": {
+        "en": "Healthcare",
+        "es": "Salud"
+      },
       "icon": "🏥",
-      "title": { "en": "Mutual SER — Microfrontends", "es": "Mutual SER — Microfrontends" },
+      "title": {
+        "en": "Mutual SER — Microfrontends",
+        "es": "Mutual SER — Microfrontends"
+      },
       "desc": {
         "en": "Service portal for MutualSER built as composable micro-applications with Module Federation, secured by Keycloak over a clean-architecture backend.",
         "es": "Portal de servicios para MutualSER construido como micro-aplicaciones componibles con Module Federation, asegurado con Keycloak sobre un backend de arquitectura limpia."
       },
-      "tech": ["Java", "Spring Boot", "React", "Keycloak", "Module Federation"],
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "Keycloak",
+        "Module Federation"
+      ],
       "liveUrl": null,
-      "githubUrl": null
+      "githubUrl": null,
+      "kind": "client",
+      "role": {
+        "en": "Architect + Tech Lead · team of 8",
+        "es": "Arquitecto + Tech Lead · equipo de 8"
+      }
+    },
+    {
+      "id": "llevape",
+      "domain": {
+        "en": "Logistics",
+        "es": "Logística"
+      },
+      "icon": "🏬",
+      "title": {
+        "en": "Llevape",
+        "es": "Llevape"
+      },
+      "desc": {
+        "en": "Designed the architecture and components for a warehouse-management system in Peru — Keycloak-secured, Spring Boot with Kotlin and Java on Gradle, backed by PostgreSQL.",
+        "es": "Diseñé la arquitectura y los componentes para un sistema de gestión de warehouses en Perú — seguridad con Keycloak, Spring Boot con Kotlin y Java sobre Gradle, respaldado por PostgreSQL."
+      },
+      "tech": [
+        "Kotlin",
+        "Java",
+        "Spring Boot",
+        "Keycloak",
+        "Gradle",
+        "PostgreSQL"
+      ],
+      "liveUrl": null,
+      "githubUrl": null,
+      "kind": "client",
+      "role": {
+        "en": "Architect",
+        "es": "Arquitecto"
+      }
     },
     {
       "id": "hexadialer",
-      "domain": { "en": "Contact center", "es": "Contact center" },
+      "domain": {
+        "en": "Contact center",
+        "es": "Contact center"
+      },
       "icon": "📞",
-      "title": { "en": "Hexadialer", "es": "Hexadialer" },
+      "title": {
+        "en": "Hexadialer",
+        "es": "Hexadialer"
+      },
       "desc": {
         "en": "Predictive and arithmetic dialer for call centers, optimizing agent-to-customer connection rates through real-time pacing algorithms.",
         "es": "Marcador predictivo y aritmético para call centers, que optimiza la tasa de conexión agente-cliente mediante algoritmos de ritmo en tiempo real."
       },
-      "tech": ["Java", "Spring Framework", "Asterisk", "PostgreSQL"],
+      "tech": [
+        "Java",
+        "Spring Framework",
+        "Asterisk",
+        "PostgreSQL"
+      ],
       "liveUrl": null,
-      "githubUrl": null
-    },
-    {
-      "id": "mypipelines",
-      "domain": { "en": "DevOps", "es": "DevOps" },
-      "icon": "🚀",
-      "title": { "en": "MyPipelines", "es": "MyPipelines" },
-      "desc": {
-        "en": "Reusable CI/CD pipeline library — parameterized GitHub Actions workflows (build, tag-filtered tests, JaCoCo coverage, OWASP scan, ArchUnit, Spotless) shared across JVM, KrakenD and NGINX projects.",
-        "es": "Librería de pipelines CI/CD reutilizables — workflows de GitHub Actions parametrizados (build, tests por tag, cobertura JaCoCo, OWASP, ArchUnit, Spotless) compartidos entre proyectos JVM, KrakenD y NGINX."
-      },
-      "tech": ["GitHub Actions", "CI/CD", "Reusable Workflows", "OWASP", "ArchUnit"],
-      "liveUrl": "https://mypipelines.andresmontoyat.dev/",
-      "githubUrl": null
+      "githubUrl": null,
+      "kind": "client",
+      "role": {
+        "en": "Backend Developer",
+        "es": "Backend Developer"
+      }
     },
     {
       "id": "myguidelines",
-      "domain": { "en": "AI engineering", "es": "Ingeniería con IA" },
+      "domain": {
+        "en": "AI engineering",
+        "es": "Ingeniería con IA"
+      },
       "icon": "📐",
-      "featured": true,
-      "title": { "en": "MyGuidelines — Engineering Standards", "es": "MyGuidelines — Estándares de Ingeniería" },
+      "title": {
+        "en": "MyGuidelines — Engineering Standards",
+        "es": "MyGuidelines — Estándares de Ingeniería"
+      },
       "desc": {
         "en": "My engineering playbook, codified: 58 guides on architecture, testing, security, messaging and observability that 15 specialist agents and 31 skills execute. Hexagonal + DDD for JVM microservices and React Native, kept honest by hooks and 23 eval cases.",
         "es": "Mi criterio de ingeniería, codificado: 58 guías de arquitectura, testing, seguridad, mensajería y observabilidad que ejecutan 15 agentes especializados y 31 skills. Hexagonal + DDD para microservicios JVM y React Native, sostenido con hooks y 23 casos de eval."
       },
-      "tech": ["Hexagonal Architecture", "DDD", "AI Agents", "Evals", "Security"],
+      "tech": [
+        "Hexagonal Architecture",
+        "DDD",
+        "AI Agents",
+        "Evals",
+        "Security"
+      ],
       "liveUrl": "https://guidelines.andresmontoyat.dev/",
-      "githubUrl": null
+      "githubUrl": null,
+      "kind": "product"
+    },
+    {
+      "id": "mypipelines",
+      "domain": {
+        "en": "DevOps",
+        "es": "DevOps"
+      },
+      "icon": "🚀",
+      "title": {
+        "en": "MyPipelines",
+        "es": "MyPipelines"
+      },
+      "desc": {
+        "en": "Reusable CI/CD pipeline library — parameterized GitHub Actions workflows (build, tag-filtered tests, JaCoCo coverage, OWASP scan, ArchUnit, Spotless) shared across JVM, KrakenD and NGINX projects.",
+        "es": "Librería de pipelines CI/CD reutilizables — workflows de GitHub Actions parametrizados (build, tests por tag, cobertura JaCoCo, OWASP, ArchUnit, Spotless) compartidos entre proyectos JVM, KrakenD y NGINX."
+      },
+      "tech": [
+        "GitHub Actions",
+        "CI/CD",
+        "Reusable Workflows",
+        "OWASP",
+        "ArchUnit"
+      ],
+      "liveUrl": "https://mypipelines.andresmontoyat.dev/",
+      "githubUrl": null,
+      "kind": "product"
     }
-  ]
+  ],
+  "clientsTitle": {
+    "en": "For clients",
+    "es": "Para clientes"
+  },
+  "productsTitle": {
+    "en": "My own products",
+    "es": "Productos propios"
+  },
+  "roleLabel": {
+    "en": "Role",
+    "es": "Rol"
+  }
 }
