@@ -29,10 +29,11 @@ describe('Projects.astro (Container API parity — D-06)', () => {
     expect(result).toMatch(/A focused look at the systems/)
   })
 
-  it('renders one article per project with its EN title', async () => {
+  const clients = data.projects.filter((p) => p.kind === 'client')
+  const products = data.projects.filter((p) => p.kind === 'product')
+
+  it('renders every project title (EN)', async () => {
     const result = await renderProjects('en')
-    const articleMatches = result.match(/<article/g) || []
-    expect(articleMatches).toHaveLength(data.projects.length)
     for (const p of data.projects) {
       expect(result).toContain(p.title.en)
     }
@@ -58,39 +59,43 @@ describe('Projects.astro (Container API parity — D-06)', () => {
     }
   })
 
-  it('renders a View Live CTA for each project with a liveUrl, and none without', async () => {
+  it('shows the client block before the own-products block', async () => {
     const result = await renderProjects('en')
-    const withLive = data.projects.filter((p) => p.liveUrl)
-    const liveCtas = result.match(/>View Live</g) || []
-    expect(liveCtas).toHaveLength(withLive.length)
-    for (const p of withLive) {
+    const clientsAt = result.indexOf('For clients')
+    const productsAt = result.indexOf('My own products')
+    expect(clientsAt).toBeGreaterThan(-1)
+    expect(productsAt).toBeGreaterThan(clientsAt)
+  })
+
+  it('renders each client project as an expandable row with its role and domain', async () => {
+    const result = await renderProjects('es')
+    expect(result.match(/<details/g) || []).toHaveLength(clients.length)
+    for (const p of clients) {
+      expect(result).toContain(p.role.es)
+      expect(result).toContain(p.domain.es)
+      expect(result).toContain(p.desc.es)
+    }
+  })
+
+  it('says the client code is private once, not once per project', async () => {
+    const result = await renderProjects('en')
+    expect(result.match(/Private client code/g) || []).toHaveLength(1)
+  })
+
+  it('renders each own product as a live card with a View Live CTA', async () => {
+    const result = await renderProjects('en')
+    expect(result.match(/data-kind="product"/g) || []).toHaveLength(products.length)
+    expect(result.match(/>View Live</g) || []).toHaveLength(products.length)
+    expect(result.match(/class="pj-dot"/g) || []).toHaveLength(products.length)
+    for (const p of products) {
       expect(result).toContain(p.liveUrl)
     }
     expect(result).not.toContain('>GitHub<')
   })
 
-  it('renders the featured project first as a highlighted variant (Mr. Yoker)', async () => {
+  it('drops the per-card path bar', async () => {
     const result = await renderProjects('en')
-    expect(data.projects[0].id).toBe('mr-yoker')
-    expect(data.projects[0].featured).toBe(true)
-    const featuredMatches = result.match(/data-featured="true"/g) || []
-    expect(featuredMatches).toHaveLength(data.projects.filter((p) => p.featured).length)
-    const featuredIndex = result.indexOf('data-featured="true"')
-    const restIndex = result.indexOf('data-featured="false"')
-    const featuredBlock = result.slice(featuredIndex, restIndex === -1 ? undefined : restIndex)
-    expect(featuredBlock).toContain('Mr. Yoker')
-    expect(featuredBlock).toMatch(/Featured/i)
-  })
-
-  it('shows each project domain and a live or client status', async () => {
-    const result = await renderProjects('en')
-    for (const p of data.projects) {
-      expect(result).toContain(p.domain.en)
-      expect(result).toMatch(new RegExp(`~/projects/<span[^>]*>${p.id}</span>`))
-    }
-    const live = data.projects.filter((p) => p.liveUrl).length
-    expect(result.match(/class="pj-dot"/g) || []).toHaveLength(live)
-    expect(result.match(/Private client code/g) || []).toHaveLength(data.projects.length - live)
+    expect(result).not.toContain('~/projects/')
   })
 
   it('projects.json schema sanity — each project has required bilingual keys', () => {
@@ -104,6 +109,9 @@ describe('Projects.astro (Container API parity — D-06)', () => {
       expect(typeof p.desc.en).toBe('string')
       expect(typeof p.desc.es).toBe('string')
       expect(Array.isArray(p.tech)).toBe(true)
+      expect(['client', 'product']).toContain(p.kind)
+      if (p.kind === 'client') expect(typeof p.role.es).toBe('string')
+      if (p.kind === 'product') expect(typeof p.liveUrl).toBe('string')
     }
   })
 })
