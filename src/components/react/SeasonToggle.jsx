@@ -11,7 +11,7 @@ function DevSeasonPicker({ override, onChange }) {
       aria-label="Season (dev)"
       value={override || 'auto'}
       onChange={(e) => onChange(e.target.value)}
-      className="min-h-[44px] rounded-full bg-ink-800 border border-ink-600 text-muted text-xs px-2"
+      className="min-h-[44px] w-16 lg:w-auto rounded-full bg-ink-800 border border-ink-600 text-muted text-xs px-2"
     >
       {DEV_CHOICES.map((c) => <option key={c} value={c}>{c}</option>)}
     </select>
