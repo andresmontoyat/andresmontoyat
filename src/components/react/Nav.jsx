@@ -38,7 +38,7 @@ export default function Nav({
       <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
         <Logomark />
         <DesktopNav t={t} activeSection={activeSection} hrefGame={hrefGame} />
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-1 lg:gap-2">
           <SeasonToggle seasonal={seasonal} t={t} />
           <ThemeToggle t={t} />
           <LangPill lang={lang} t={t} hrefEn={hrefEn} hrefEs={hrefEs} />
@@ -92,7 +92,7 @@ function Logomark() {
 // as "play", not as another passive nav label.
 function DesktopNav({ t, activeSection, hrefGame }) {
   return (
-    <nav className="hidden md:flex items-center gap-7 text-xs font-mono">
+    <nav className="hidden md:flex items-center gap-4 lg:gap-7 whitespace-nowrap text-xs font-mono">
       {NAV_ITEMS.map((item) => {
         const isActive = activeSection === item.id
         const cls = isActive
