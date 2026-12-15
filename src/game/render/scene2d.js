@@ -645,6 +645,11 @@ function introCamera(state, cam) {
   return { x: cam.x, y: state.intro.camY(cam.y + INTRO_SKY_OFFSET, cam.y) }
 }
 
+// Same positioning as the site's hero: Java developer first.
+export function introSubtitle(lang) {
+  return lang === 'es' ? 'Carlos Montoya · Desarrollador Java Senior' : 'Carlos Montoya · Senior Java Developer'
+}
+
 function drawIntroTitle(ctx, state) {
   const alpha = state.intro.titleAlpha()
   if (alpha <= 0) return
@@ -660,7 +665,7 @@ function drawIntroTitle(ctx, state) {
   ctx.fillText(es ? 'Mundo de Carrera' : 'Career World', cx, cy - 10)
   ctx.font = '16px monospace'
   ctx.fillStyle = '#9fd8c4'
-  ctx.fillText(es ? 'Carlos Montoya · Arquitecto backend' : 'Carlos Montoya · Backend Architect', cx, cy + 26)
+  ctx.fillText(introSubtitle(state.lang), cx, cy + 26)
   ctx.restore()
 }
 

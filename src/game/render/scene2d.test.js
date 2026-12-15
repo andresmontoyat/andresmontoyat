@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js'
 import { PLAYER_BOX } from '../engine/topdown.js'
 import {
   nearestPathDist, nearestRoadDist, visibleTileRange, eraLabel, drawAuthoredTiles, drawTransformed,
-  buildingDrawable, proceduralRoads, proceduralPonds, eraWash, drawDialog, drawFade, avatarSize, drawAvatar, dialogRect, viewportOf, progressLabel,
+  buildingDrawable, proceduralRoads, proceduralPonds, eraWash, drawDialog, drawFade, avatarSize, drawAvatar, dialogRect, viewportOf, progressLabel, introSubtitle,
 } from './scene2d.js'
 import { createDialog, bulletSource, paginate, DIALOG_FONT } from './dialog.js'
 
@@ -459,5 +459,15 @@ describe('progressLabel', () => {
     const state = { world, lang: 'es', entries, progress: { done: ['a', 'b'] } }
 
     expect(progressLabel(state)).toBe('casas 2/2 · stack 3')
+  })
+})
+
+describe('introSubtitle', () => {
+  it('should introduce the player as a senior java developer', () => {
+    expect(introSubtitle('en')).toBe('Carlos Montoya · Senior Java Developer')
+  })
+
+  it('should introduce the player in spanish', () => {
+    expect(introSubtitle('es')).toBe('Carlos Montoya · Desarrollador Java Senior')
   })
 })
