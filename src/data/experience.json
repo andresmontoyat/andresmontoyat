@@ -33,7 +33,7 @@
       "date": { "en": "Aug 2026 — Present", "es": "Ago 2026 — Presente" },
       "title": { "en": "Senior Backend Engineer", "es": "Ingeniero Backend Senior" },
       "company": "Intermedia",
-      "location": { "en": "Remote", "es": "Remoto" },
+      "location": { "en": "Remote contract", "es": "Contrato remoto" },
       "bullets": {
         "en": [
           "Build, with the team, the backend of a regulated electronic payment funds institution in Mexico: a Java microservices ecosystem where every module answers to a business functional spec, including a general ledger, an in-house workflow engine with business modules such as balances, and e-signatures, customer files and contracts.",
@@ -72,7 +72,7 @@
       "date": { "en": "May 2026 — Aug 2026", "es": "May 2026 — Ago 2026" },
       "title": { "en": "Solution Architect & Tech Lead", "es": "Arquitecto de Soluciones & Tech Lead" },
       "company": "Soldife",
-      "location": { "en": "Remote", "es": "Remoto" },
+      "location": { "en": "Remote contract", "es": "Contrato remoto" },
       "bullets": {
         "en": [
           "Led an 8-person team (3 frontend, 3 backend and 2 QA) as Tech Lead: set the architecture, split and reviewed the work and coached each profile, owning the product end to end, from the Spring Boot backend to the React frontend.",

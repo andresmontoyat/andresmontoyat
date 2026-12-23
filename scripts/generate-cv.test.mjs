@@ -68,3 +68,15 @@ describe('cv.json', () => {
     expect(buildHtml('en')).not.toContain(exp.entries.find((e) => e.id === 'tcs-2013').bullets.en[0])
   })
 })
+
+describe('contract roles', () => {
+  // Two short remote stints read as job-hopping unless the CV says they were contracts.
+  it('should label the Intermedia and Soldife roles as remote contracts in both languages', () => {
+    const en = buildHtml('en')
+    const es = buildHtml('es')
+    expect(en).toContain('Intermedia · Remote contract')
+    expect(en).toContain('Soldife · Remote contract')
+    expect(es).toContain('Intermedia · Contrato remoto')
+    expect(es).toContain('Soldife · Contrato remoto')
+  })
+})
