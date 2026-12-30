@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createScene } from '../../seasonal/scene.js'
-import { createKicker } from '../../seasonal/motion.js'
+import { createShakeDetector, gravityInverted, screenTilt } from '../../seasonal/motion.js'
 
 const MAX_DT = 0.05
 const FLASH_KEY = 'cam-season-flash'
@@ -26,17 +26,24 @@ function isFirstHalloweenVisit() {
   }
 }
 
-const KICK_COOLDOWN = 1000
+const SHAKE_COOLDOWN = 1000
+const TILT_SMOOTHING = 0.25
 
-// Tilting or shaking the phone knocks the settled snow off. iOS only reports motion after the visitor allows
-// it, and only from a real tap: a touch that ends a scroll doesn't count, so keep asking on every tap until
-// the visitor answers.
+// Snow globe: leaning the phone slides the settled snow and the falling flakes toward the lower side, and a
+// hard shake knocks it all off. iOS only reports motion after the visitor allows it, and only from a real
+// tap: a touch that ends a scroll doesn't count, so keep asking on every tap until the visitor answers.
 function listenMotion(scene) {
   const needsPermission = typeof window.DeviceMotionEvent?.requestPermission === 'function'
-  const kick = createKicker({ cooldown: KICK_COOLDOWN, flip: needsPermission ? -1 : 1 })
+  const shaken = createShakeDetector(SHAKE_COOLDOWN)
+  let inverted = needsPermission
+  let tilt = 0
   const onMotion = (e) => {
-    const lean = kick({ acc: e.acceleration, grav: e.accelerationIncludingGravity }, e.timeStamp)
-    if (lean !== null) scene.shake(lean)
+    const grav = e.accelerationIncludingGravity
+    inverted = gravityInverted(grav, inverted)
+    const target = screenTilt(grav, { inverted, angle: window.screen?.orientation?.angle ?? 0 })
+    tilt += (target - tilt) * TILT_SMOOTHING
+    scene.tilt(tilt)
+    if (shaken(e.acceleration, e.timeStamp)) scene.shake(0)
   }
   const asking = new AbortController()
   const ask = () => window.DeviceMotionEvent.requestPermission().then(() => asking.abort(), () => {})

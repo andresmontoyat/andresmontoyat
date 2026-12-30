@@ -24,6 +24,12 @@ describe('createParticles', () => {
 describe('stepParticles', () => {
   const flake = { x: 100, y: 100, r: 2, vy: 30, vx: 0, sway: 0, phase: 0, spin: 0, angle: 0 }
 
+  it('should push a particle sideways with the wind', () => {
+    const [next] = stepParticles([flake], 0.1, PHONE, 100)
+
+    expect(next.x).toBeGreaterThan(flake.x)
+  })
+
   it('should move a particle down over time', () => {
     const [next] = stepParticles([flake], 1, PHONE)
 

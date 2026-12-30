@@ -5,7 +5,7 @@ import {
   createParticles, drawParticles, fitParticles, stepParticles,
 } from './particles.js'
 import {
-  COL, MAX_DEPTH, createPile, depthAt, landAt, shakeOff, sweepAt,
+  COL, MAX_DEPTH, createPile, depthAt, landAt, shakeOff, slidePile, sweepAt,
 } from './snowpile.js'
 import { KEYWORDS, createKeywordWatcher } from './keywords.js'
 
@@ -58,10 +58,28 @@ function sweepPiles(surfaces, piles, mouse) {
   })
 }
 
-function stepCrumbs(crumbs, dt, view) {
+// The phone leaning: each pile slides toward the lower side and what spills off the edge drops as crumbs.
+const WIND = 220
+const SPILL_PER_CRUMB = 2.5
+
+function slidePiles(surfaces, piles, spill, tilt, dt) {
+  return surfaces.flatMap((s) => {
+    const { pile, spilled } = slidePile(piles.get(s.el), tilt, dt)
+    piles.set(s.el, pile)
+    const owed = (spill.get(s.el) || 0) + spilled
+    const count = Math.floor(owed / SPILL_PER_CRUMB)
+    spill.set(s.el, owed - count * SPILL_PER_CRUMB)
+    const edge = tilt > 0 ? s.left + s.w : s.left
+    return Array.from({ length: Math.min(8, count) }, () => ({
+      x: edge + rnd(-2, 2), y: s.top - rnd(0, 5), vx: Math.sign(tilt) * rnd(30, 90), vy: rnd(-20, 15), r: rnd(1, 2.2),
+    }))
+  })
+}
+
+function stepCrumbs(crumbs, dt, view, tilt = 0) {
   return crumbs
     .map(c => ({
-      ...c, x: c.x + c.vx * dt, y: c.y + c.vy * dt, vy: c.vy + 380 * dt,
+      ...c, x: c.x + c.vx * dt, y: c.y + c.vy * dt, vx: c.vx + tilt * 380 * dt, vy: c.vy + 380 * dt,
     }))
     .filter(c => c.y < view.h + 10)
 }
@@ -335,6 +353,7 @@ export function createScene(season, view, { flashlight = false, idleDark = false
   }
   const watch = createKeywordWatcher(KEYWORDS[season] || [])
   const piles = new Map()
+  const spill = new Map()
   const st = {
     particles: createParticles(season, view),
     confetti: season === 'birthday' ? cannons(view) : [],
@@ -345,6 +364,7 @@ export function createScene(season, view, { flashlight = false, idleDark = false
     flash: flashlight ? 0 : null,
     darkness: { dark: 0, wake: null },
     time: 0,
+    tilt: 0,
   }
 
   return {
@@ -355,6 +375,7 @@ export function createScene(season, view, { flashlight = false, idleDark = false
       if (from.w !== view.w) this.shake(0)
     },
     // Knocks every pile off, from where its element sits now (after a rotation the page has reflowed).
+    tilt(value) { st.tilt = value },
     shake(lean) {
       const now = new Map(readSurfaces(new Map()).map(s => [s.el, s]))
       st.crumbs = st.crumbs.concat(st.surfaces.flatMap(s => shakeOff(piles.get(s.el) || [], now.get(s.el) || s, Math.random, lean)))
@@ -369,13 +390,13 @@ export function createScene(season, view, { flashlight = false, idleDark = false
     key(char) { if (watch(char)) Object.assign(st, SURPRISES[season]?.(st, view)) },
     step(dt) {
       st.time += dt
-      st.particles = stepParticles(st.particles, dt, view)
+      st.particles = stepParticles(st.particles, dt, view, st.tilt * WIND)
       if (season === 'christmas') {
         st.surfaces = readSurfaces(piles)
         st.particles = landFlakes(st.particles, dt, st.surfaces, piles, view)
-        st.crumbs = st.crumbs.concat(sweepPiles(st.surfaces, piles, mouse))
+        st.crumbs = st.crumbs.concat(sweepPiles(st.surfaces, piles, mouse), slidePiles(st.surfaces, piles, spill, st.tilt, dt))
       }
-      st.crumbs = stepCrumbs(st.crumbs, dt, view)
+      st.crumbs = stepCrumbs(st.crumbs, dt, view, st.tilt)
       st.confetti = stepConfetti(st.confetti, dt, view)
       st.swarm = stepSwarm(st.swarm, dt, view)
       st.aurora = tick(st.aurora, AURORA_LEN, dt)

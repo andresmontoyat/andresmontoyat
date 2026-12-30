@@ -65,19 +65,20 @@ export function fitParticles(particles, season, from, to, rand = Math.random) {
 
 const wrap = (x, w) => ((x % w) + w) % w
 
-function stepOne(p, dt, { w, h }) {
+function stepOne(p, dt, { w, h }, wind) {
   const phase = p.phase + dt
   const bob = p.kind === 'bat' ? Math.cos(phase * 3) * 14 : 0
   const y = p.y + (p.vy + bob) * dt
-  const x = wrap(p.x + (p.vx + Math.sin(phase) * p.sway) * dt, w)
+  const x = wrap(p.x + (p.vx + wind + Math.sin(phase) * p.sway) * dt, w)
   const moved = {
     ...p, x, phase, angle: p.angle + p.spin * dt, flip: p.flip + p.flipSpeed * dt,
   }
   return y > h + p.r * 2 ? { ...moved, y: -p.r * 2 } : { ...moved, y }
 }
 
-export function stepParticles(particles, dt, view) {
-  return particles.map(p => stepOne(p, dt, view))
+// wind is a sideways push in px/s, from the phone leaning.
+export function stepParticles(particles, dt, view, wind = 0) {
+  return particles.map(p => stepOne(p, dt, view, wind))
 }
 
 // ---- drawing (browser only) ----
