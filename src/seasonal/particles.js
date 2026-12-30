@@ -54,6 +54,15 @@ export function createParticles(season, view, rand = Math.random) {
   ))
 }
 
+// When the screen changes width (a phone turned sideways) the flakes stretch to the new width and the count
+// follows the new area; a height-only change (a phone's toolbar sliding away) leaves them be.
+export function fitParticles(particles, season, from, to, rand = Math.random) {
+  if (from.w === to.w) return particles
+  const scaled = particles.map(p => ({ ...p, x: p.x * (to.w / from.w) }))
+  const fresh = createParticles(season, to, rand)
+  return fresh.length > scaled.length ? scaled.concat(fresh.slice(scaled.length)) : scaled.slice(0, fresh.length)
+}
+
 const wrap = (x, w) => ((x % w) + w) % w
 
 function stepOne(p, dt, { w, h }) {

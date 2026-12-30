@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createParticles, stepParticles, MAX_PARTICLES, MIN_PARTICLES } from './particles.js'
+import {
+  createParticles, fitParticles, stepParticles, MAX_PARTICLES, MIN_PARTICLES,
+} from './particles.js'
 
 const fixed = () => 0.5
 const PHONE = { w: 375, h: 700 }
@@ -47,5 +49,38 @@ describe('stepParticles', () => {
     stepParticles([flake], 1, PHONE)
 
     expect(flake).toEqual(before)
+  })
+})
+
+describe('fitParticles', () => {
+  const PORTRAIT = { w: 390, h: 664 }
+  const LANDSCAPE = { w: 844, h: 390 }
+  const rand = () => 0.99
+
+  it('should spread the flakes over the whole width when the phone turns sideways', () => {
+    const flakes = createParticles('christmas', PORTRAIT, rand)
+    const fitted = fitParticles(flakes, 'christmas', PORTRAIT, LANDSCAPE)
+
+    expect(Math.max(...fitted.map(p => p.x))).toBeGreaterThan(PORTRAIT.w)
+  })
+
+  it('should keep every flake inside the new width when the screen narrows', () => {
+    const flakes = createParticles('christmas', DESKTOP, rand)
+    const fitted = fitParticles(flakes, 'christmas', DESKTOP, PORTRAIT)
+
+    expect(fitted.every(p => p.x < PORTRAIT.w)).toBe(true)
+  })
+
+  it('should match the count a fresh screen of that size gets', () => {
+    const fitted = fitParticles(createParticles('christmas', PORTRAIT, rand), 'christmas', PORTRAIT, DESKTOP, rand)
+
+    expect(fitted.length).toBe(createParticles('christmas', DESKTOP, rand).length)
+  })
+
+  it('should leave the flakes alone when only the height changes', () => {
+    const flakes = createParticles('christmas', PORTRAIT, rand)
+    const taller = { w: PORTRAIT.w, h: PORTRAIT.h + 80 }
+
+    expect(fitParticles(flakes, 'christmas', PORTRAIT, taller).map(p => p.x)).toEqual(flakes.map(p => p.x))
   })
 })
