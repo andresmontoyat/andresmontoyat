@@ -5,7 +5,7 @@ import {
 } from './scene.js'
 import { createKeywordWatcher, KEYWORDS } from './keywords.js'
 import {
-  createPile, depthAt, landAt, sweepAt, COL, MAX_DEPTH,
+  createPile, depthAt, landAt, sweepAt, shakeOff, COL, MAX_DEPTH,
 } from './snowpile.js'
 import {
   CANDLES, PARTY_HAT, PUMPKIN, SANTA_HAT, runsOf,
@@ -163,5 +163,31 @@ describe('bulbIntensity', () => {
     const level = bulbIntensity(30, headAt(10), false)
     expect(level).toBeGreaterThanOrEqual(BULB_FLOOR)
     expect(level).toBeLessThan(1)
+  })
+})
+
+describe('shakeOff', () => {
+  const surface = { left: 100, top: 200 }
+  const fixed = () => 0.5
+  const pile = landAt(createPile(40), 18, 6)
+
+  it('should drop the settled snow as falling crumbs when the phone turns', () => {
+    expect(shakeOff(pile, surface, fixed).length).toBeGreaterThan(0)
+  })
+
+  it('should start every crumb over the element the snow sat on', () => {
+    const crumbs = shakeOff(pile, surface, fixed)
+
+    expect(crumbs.every(c => c.x >= surface.left && c.x <= surface.left + 40 && c.y <= surface.top)).toBe(true)
+  })
+
+  it('should drop nothing from a bare element', () => {
+    expect(shakeOff(createPile(40), surface, fixed)).toEqual([])
+  })
+
+  it('should drop more crumbs from a deeper pile', () => {
+    const deep = landAt(landAt(pile, 18, 6), 18, 6)
+
+    expect(shakeOff(deep, surface, fixed).length).toBeGreaterThan(shakeOff(pile, surface, fixed).length)
   })
 })
