@@ -1,77 +1,71 @@
 import { describe, expect, it } from 'vitest'
-import { createKicker, motionKick, TILT_G, SHAKE_ACC } from './motion.js'
+import {
+  createShakeDetector, gravityInverted, screenTilt, SHAKE_ACC,
+} from './motion.js'
 
-const still = { acc: { x: 0, y: 0, z: 0 }, grav: { x: 0, y: -9.8, z: 0 } }
+const G = 9.8
+const sin = deg => Math.sin((deg * Math.PI) / 180)
 
-describe('motionKick', () => {
-  it('should ignore a phone held still and upright', () => {
-    expect(motionKick(still)).toBeNull()
+describe('screenTilt', () => {
+  it('should read zero for a phone held upright', () => {
+    expect(screenTilt({ x: 0, y: G }, { inverted: false, angle: 0 })).toBeCloseTo(0)
   })
 
-  it('should tip the snow off when the phone leans to one side', () => {
-    const leaning = { ...still, grav: { x: TILT_G + 1, y: -7, z: 0 } }
-
-    expect(motionKick(leaning)).toBeGreaterThan(0)
+  it('should read positive when the right side goes down (spec sensors)', () => {
+    expect(screenTilt({ x: -G * sin(30), y: G }, { inverted: false, angle: 0 })).toBeCloseTo(0.5)
   })
 
-  it('should send the snow the other way when the phone leans the other way', () => {
-    const leaning = { ...still, grav: { x: -(TILT_G + 1), y: -7, z: 0 } }
-
-    expect(motionKick(leaning)).toBeLessThan(0)
+  it('should read the same lean from an inverted sensor', () => {
+    expect(screenTilt({ x: G * sin(30), y: -G }, { inverted: true, angle: 0 })).toBeCloseTo(0.5)
   })
 
-  it('should shake the snow off when the phone is shaken while upright', () => {
-    const shaken = { ...still, acc: { x: SHAKE_ACC, y: 2, z: 0 } }
-
-    expect(motionKick(shaken)).not.toBeNull()
+  it('should follow the screen when it is turned to landscape', () => {
+    expect(screenTilt({ x: 0, y: G * sin(30) }, { inverted: false, angle: 90 })).toBeCloseTo(0.5)
   })
 
-  it('should ignore a gentle wobble below both thresholds', () => {
-    const wobble = { acc: { x: 2, y: 1, z: 1 }, grav: { x: TILT_G - 1, y: -8, z: 0 } }
-
-    expect(motionKick(wobble)).toBeNull()
+  it('should clamp to the range -1..1', () => {
+    expect(screenTilt({ x: -3 * G, y: 0 }, { inverted: false, angle: 0 })).toBe(1)
   })
 
-  it('should ignore a sensor that reports nothing', () => {
-    expect(motionKick({ acc: null, grav: null })).toBeNull()
+  it('should read zero when the sensor reports nothing', () => {
+    expect(screenTilt(null, { inverted: false, angle: 0 })).toBe(0)
   })
 })
 
-const tilt = x => ({ acc: { x: 0, y: 0, z: 0 }, grav: { x, y: -7, z: 0 } })
-const shake = { acc: { x: SHAKE_ACC, y: 2, z: 0 }, grav: { x: 0, y: -9.8, z: 0 } }
-
-describe('createKicker', () => {
-  it('should tip the snow off when the phone leans about 25 degrees', () => {
-    const kick = createKicker({ cooldown: 1000 })
-
-    expect(kick(tilt(9.8 * Math.sin((25 * Math.PI) / 180)), 0)).toBeGreaterThan(0)
+describe('gravityInverted', () => {
+  it('should detect a sensor whose upright reading points down', () => {
+    expect(gravityInverted({ x: 0, y: -G }, false)).toBe(true)
   })
 
-  it('should kick once while the phone stays leaned', () => {
-    const kick = createKicker({ cooldown: 1000 })
-    kick(tilt(TILT_G + 1), 0)
-
-    expect(kick(tilt(TILT_G + 1), 5000)).toBeNull()
+  it('should detect a spec sensor held upright', () => {
+    expect(gravityInverted({ x: 0, y: G }, true)).toBe(false)
   })
 
-  it('should kick again after the phone comes back upright and leans again', () => {
-    const kick = createKicker({ cooldown: 1000 })
-    kick(tilt(TILT_G + 1), 0)
-    kick(tilt(0), 1500)
+  it('should keep the previous guess while the phone lies flat', () => {
+    expect(gravityInverted({ x: 0, y: 1 }, true)).toBe(true)
+  })
+})
 
-    expect(kick(tilt(TILT_G + 1), 2000)).not.toBeNull()
+describe('createShakeDetector', () => {
+  const still = { x: 0, y: 0, z: 0 }
+  const shaken = { x: SHAKE_ACC, y: 2, z: 0 }
+
+  it('should ignore a phone held still', () => {
+    expect(createShakeDetector(1000)(still, 0)).toBe(false)
+  })
+
+  it('should report a hard shake', () => {
+    expect(createShakeDetector(1000)(shaken, 0)).toBe(true)
   })
 
   it('should ignore a second shake inside the cooldown', () => {
-    const kick = createKicker({ cooldown: 1000 })
-    kick(shake, 0)
+    const shake = createShakeDetector(1000)
+    shake(shaken, 0)
 
-    expect(kick(shake, 500)).toBeNull()
+    expect(shake(shaken, 500)).toBe(false)
   })
 
-  it('should flip the lean on sensors that report gravity inverted', () => {
-    const kick = createKicker({ cooldown: 1000, flip: -1 })
-
-    expect(kick(tilt(TILT_G + 1), 0)).toBeLessThan(0)
+  it('should ignore a sensor that reports nothing', () => {
+    expect(createShakeDetector(1000)(null, 0)).toBe(false)
   })
 })

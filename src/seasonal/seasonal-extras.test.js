@@ -5,7 +5,7 @@ import {
 } from './scene.js'
 import { createKeywordWatcher, KEYWORDS } from './keywords.js'
 import {
-  createPile, depthAt, landAt, sweepAt, shakeOff, COL, MAX_DEPTH,
+  createPile, depthAt, landAt, sweepAt, shakeOff, slidePile, COL, MAX_DEPTH,
 } from './snowpile.js'
 import {
   CANDLES, PARTY_HAT, PUMPKIN, SANTA_HAT, runsOf,
@@ -200,5 +200,38 @@ describe('shakeOff lean', () => {
   it('should throw the crumbs toward the side the phone leans', () => {
     expect(shakeOff(pile, surface, fixed, 1).every(c => c.vx > 0)).toBe(true)
     expect(shakeOff(pile, surface, fixed, -1).every(c => c.vx < 0)).toBe(true)
+  })
+})
+
+describe('slidePile', () => {
+  const level = () => Array(10).fill(4)
+  const total = p => p.reduce((a, b) => a + b, 0)
+
+  it('should leave the snow alone on a phone held almost straight', () => {
+    expect(slidePile(level(), 0.05, 0.1).pile).toEqual(level())
+  })
+
+  it('should move the snow toward the lower side', () => {
+    const { pile } = slidePile(level(), 0.6, 0.5)
+
+    expect(pile[9]).toBeGreaterThanOrEqual(pile[0])
+    expect(pile[0]).toBeLessThan(4)
+  })
+
+  it('should spill snow off the lower edge', () => {
+    const { pile, spilled } = slidePile(level(), 0.6, 0.5)
+
+    expect(spilled).toBeGreaterThan(0)
+    expect(total(pile) + spilled).toBeCloseTo(total(level()))
+  })
+
+  it('should slide the other way when the phone leans the other way', () => {
+    const { pile } = slidePile(level(), -0.6, 0.5)
+
+    expect(pile[9]).toBeLessThan(4)
+  })
+
+  it('should slide faster the more the phone leans', () => {
+    expect(slidePile(level(), 0.9, 0.01).spilled).toBeGreaterThan(slidePile(level(), 0.3, 0.01).spilled)
   })
 })

@@ -44,3 +44,25 @@ export function shakeOff(pile, { left, top }, rand = Math.random, lean = 0) {
     r: 1 + rand() * 1.2,
   }))))
 }
+
+// Snow-globe slide: while the phone leans, snow flows toward the lower side and spills off that edge.
+// tilt is -1..1 (positive slides right); a small lean from a hand holding the phone does nothing.
+export const SLIDE_DEADZONE = 0.12
+const SLIDE_SPEED = 300 // px/s of slide for a phone lying fully on its side
+
+export function slidePile(pile, tilt, dt) {
+  const lean = Math.abs(tilt)
+  if (lean < SLIDE_DEADZONE) return { pile, spilled: 0 }
+  const share = Math.min(1, ((lean - SLIDE_DEADZONE) * SLIDE_SPEED * dt) / COL)
+  const dir = tilt > 0 ? 1 : -1
+  const next = pile.slice()
+  let spilled = 0
+  pile.forEach((h, i) => {
+    const moved = h * share
+    next[i] -= moved
+    const to = i + dir
+    if (to < 0 || to >= pile.length) spilled += moved
+    else next[to] += moved
+  })
+  return { pile: next, spilled }
+}
