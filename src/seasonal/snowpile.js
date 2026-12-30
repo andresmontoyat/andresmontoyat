@@ -33,12 +33,13 @@ export function sweepAt(pile, x, radius) {
   return { pile: next, removed }
 }
 
-// Turning the phone shakes the snow off: every column falls as crumbs from where it sat, deeper ones as more.
-export function shakeOff(pile, { left, top }, rand = Math.random) {
+// Turning, tilting or shaking the phone knocks the snow off: every column falls as crumbs from where it sat,
+// deeper ones as more; lean (-1 … 1) throws them toward the low side, 0 scatters them both ways.
+export function shakeOff(pile, { left, top }, rand = Math.random, lean = 0) {
   return pile.flatMap((h, i) => (h <= 0.3 ? [] : Array.from({ length: Math.ceil(h / 3) }, () => ({
     x: left + i * COL + COL / 2 + (rand() - 0.5) * COL,
     y: top - rand() * h,
-    vx: (rand() - 0.5) * 70,
+    vx: lean ? lean * (40 + rand() * 60) : (rand() - 0.5) * 70,
     vy: -rand() * 60,
     r: 1 + rand() * 1.2,
   }))))

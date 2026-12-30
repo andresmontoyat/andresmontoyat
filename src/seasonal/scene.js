@@ -352,12 +352,13 @@ export function createScene(season, view, { flashlight = false, idleDark = false
       const from = { ...view }
       Object.assign(view, next)
       st.particles = fitParticles(st.particles, season, from, view)
-      if (from.w !== view.w) {
-        // The page has already reflowed: drop each pile from where its element sits now.
-        const now = new Map(readSurfaces(new Map()).map(s => [s.el, s]))
-        st.crumbs = st.crumbs.concat(st.surfaces.flatMap(s => shakeOff(piles.get(s.el) || [], now.get(s.el) || s)))
-        piles.clear()
-      }
+      if (from.w !== view.w) this.shake(0)
+    },
+    // Knocks every pile off, from where its element sits now (after a rotation the page has reflowed).
+    shake(lean) {
+      const now = new Map(readSurfaces(new Map()).map(s => [s.el, s]))
+      st.crumbs = st.crumbs.concat(st.surfaces.flatMap(s => shakeOff(piles.get(s.el) || [], now.get(s.el) || s, Math.random, lean)))
+      piles.clear()
     },
     pointer(x, y) {
       Object.assign(mouse, {
