@@ -191,3 +191,14 @@ describe('shakeOff', () => {
     expect(shakeOff(deep, surface, fixed).length).toBeGreaterThan(shakeOff(pile, surface, fixed).length)
   })
 })
+
+describe('shakeOff lean', () => {
+  const surface = { left: 100, top: 200 }
+  const pile = landAt(createPile(40), 18, 6)
+  const fixed = () => 0.5
+
+  it('should throw the crumbs toward the side the phone leans', () => {
+    expect(shakeOff(pile, surface, fixed, 1).every(c => c.vx > 0)).toBe(true)
+    expect(shakeOff(pile, surface, fixed, -1).every(c => c.vx < 0)).toBe(true)
+  })
+})

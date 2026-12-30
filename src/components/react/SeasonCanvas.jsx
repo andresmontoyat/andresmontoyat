@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createScene } from '../../seasonal/scene.js'
+import { motionKick } from '../../seasonal/motion.js'
 
 const MAX_DT = 0.05
 const FLASH_KEY = 'cam-season-flash'
@@ -22,6 +23,27 @@ function isFirstHalloweenVisit() {
     return true
   } catch {
     return false
+  }
+}
+
+const KICK_COOLDOWN = 1000
+
+// Tilting or shaking the phone knocks the settled snow off. iOS only reports motion after the visitor allows
+// it, and only asks from a tap, so the first tap on the page asks once.
+function listenMotion(scene) {
+  let last = 0
+  const onMotion = (e) => {
+    const lean = motionKick({ acc: e.acceleration, grav: e.accelerationIncludingGravity })
+    if (lean === null || e.timeStamp - last < KICK_COOLDOWN) return
+    last = e.timeStamp
+    scene.shake(lean)
+  }
+  const ask = () => window.DeviceMotionEvent?.requestPermission?.().catch(() => {})
+  window.addEventListener('devicemotion', onMotion)
+  window.addEventListener('touchend', ask, { once: true })
+  return () => {
+    window.removeEventListener('devicemotion', onMotion)
+    window.removeEventListener('touchend', ask)
   }
 }
 
@@ -67,10 +89,12 @@ function run(canvas, ctx, season) {
     frame = requestAnimationFrame(tick)
   }
   const unlisten = listen(scene, canvas, ctx)
+  const unlistenMotion = season === 'christmas' ? listenMotion(scene) : () => {}
   frame = requestAnimationFrame(tick)
   return () => {
     cancelAnimationFrame(frame)
     unlisten()
+    unlistenMotion()
   }
 }
 
