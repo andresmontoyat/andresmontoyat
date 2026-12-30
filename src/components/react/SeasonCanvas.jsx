@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createScene } from '../../seasonal/scene.js'
-import { motionKick } from '../../seasonal/motion.js'
+import { createKicker } from '../../seasonal/motion.js'
 
 const MAX_DT = 0.05
 const FLASH_KEY = 'cam-season-flash'
@@ -29,21 +29,25 @@ function isFirstHalloweenVisit() {
 const KICK_COOLDOWN = 1000
 
 // Tilting or shaking the phone knocks the settled snow off. iOS only reports motion after the visitor allows
-// it, and only asks from a tap, so the first tap on the page asks once.
+// it, and only from a real tap: a touch that ends a scroll doesn't count, so keep asking on every tap until
+// the visitor answers.
 function listenMotion(scene) {
-  let last = 0
+  const needsPermission = typeof window.DeviceMotionEvent?.requestPermission === 'function'
+  const kick = createKicker({ cooldown: KICK_COOLDOWN, flip: needsPermission ? -1 : 1 })
   const onMotion = (e) => {
-    const lean = motionKick({ acc: e.acceleration, grav: e.accelerationIncludingGravity })
-    if (lean === null || e.timeStamp - last < KICK_COOLDOWN) return
-    last = e.timeStamp
-    scene.shake(lean)
+    const lean = kick({ acc: e.acceleration, grav: e.accelerationIncludingGravity }, e.timeStamp)
+    if (lean !== null) scene.shake(lean)
   }
-  const ask = () => window.DeviceMotionEvent?.requestPermission?.().catch(() => {})
+  const asking = new AbortController()
+  const ask = () => window.DeviceMotionEvent.requestPermission().then(() => asking.abort(), () => {})
   window.addEventListener('devicemotion', onMotion)
-  window.addEventListener('touchend', ask, { once: true })
+  if (needsPermission) {
+    window.addEventListener('click', ask, { signal: asking.signal })
+    window.addEventListener('touchend', ask, { signal: asking.signal })
+  }
   return () => {
     window.removeEventListener('devicemotion', onMotion)
-    window.removeEventListener('touchend', ask)
+    asking.abort()
   }
 }
 
