@@ -5,7 +5,7 @@ import {
   createParticles, drawParticles, fitParticles, stepParticles,
 } from './particles.js'
 import {
-  COL, MAX_DEPTH, createPile, depthAt, landAt, sweepAt,
+  COL, MAX_DEPTH, createPile, depthAt, landAt, shakeOff, sweepAt,
 } from './snowpile.js'
 import { KEYWORDS, createKeywordWatcher } from './keywords.js'
 
@@ -352,6 +352,12 @@ export function createScene(season, view, { flashlight = false, idleDark = false
       const from = { ...view }
       Object.assign(view, next)
       st.particles = fitParticles(st.particles, season, from, view)
+      if (from.w !== view.w) {
+        // The page has already reflowed: drop each pile from where its element sits now.
+        const now = new Map(readSurfaces(new Map()).map(s => [s.el, s]))
+        st.crumbs = st.crumbs.concat(st.surfaces.flatMap(s => shakeOff(piles.get(s.el) || [], now.get(s.el) || s)))
+        piles.clear()
+      }
     },
     pointer(x, y) {
       Object.assign(mouse, {
