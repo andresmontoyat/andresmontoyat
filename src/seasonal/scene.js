@@ -1,7 +1,9 @@
 // Everything a season draws on the overlay canvas: the falling particles plus each season's moments
 // (snow settling on the hero, the garland, the aurora; the flashlight and the bat swarm; the confetti
 // cannons). Browser-only: it reads element positions every frame.
-import { createParticles, drawParticles, stepParticles } from './particles.js'
+import {
+  createParticles, drawParticles, fitParticles, stepParticles,
+} from './particles.js'
 import {
   COL, MAX_DEPTH, createPile, depthAt, landAt, sweepAt,
 } from './snowpile.js'
@@ -346,7 +348,11 @@ export function createScene(season, view, { flashlight = false, idleDark = false
   }
 
   return {
-    resize(next) { Object.assign(view, next) },
+    resize(next) {
+      const from = { ...view }
+      Object.assign(view, next)
+      st.particles = fitParticles(st.particles, season, from, view)
+    },
     pointer(x, y) {
       Object.assign(mouse, {
         x, y, seen: true, active: st.time,

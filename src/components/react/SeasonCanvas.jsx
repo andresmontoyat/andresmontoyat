@@ -27,15 +27,25 @@ function isFirstHalloweenVisit() {
 
 const isTyping = el => el?.closest?.('input, textarea, select, [contenteditable="true"]')
 
+// iOS reports the old size during the rotation itself, so the canvas is measured on the next frame.
 function listen(scene, canvas, ctx) {
+  let pending = 0
+  const refit = () => {
+    cancelAnimationFrame(pending)
+    pending = requestAnimationFrame(() => scene.resize(fit(canvas, ctx)))
+  }
   const on = {
-    resize: () => scene.resize(fit(canvas, ctx)),
+    resize: refit,
+    orientationchange: refit,
     pointermove: e => scene.pointer(e.clientX, e.clientY),
     keydown: (e) => { if (e.key.length === 1 && !isTyping(e.target)) scene.key(e.key) },
     scroll: () => scene.activity(),
   }
   Object.entries(on).forEach(([type, fn]) => window.addEventListener(type, fn, { passive: true }))
-  return () => Object.entries(on).forEach(([type, fn]) => window.removeEventListener(type, fn))
+  return () => {
+    cancelAnimationFrame(pending)
+    Object.entries(on).forEach(([type, fn]) => window.removeEventListener(type, fn))
+  }
 }
 
 function run(canvas, ctx, season) {
@@ -82,7 +92,7 @@ export default function SeasonCanvas({ season }) {
       ref={ref}
       aria-hidden="true"
       data-season={season}
-      className="fixed inset-0 w-screen h-screen pointer-events-none z-40"
+      className="fixed inset-0 w-full h-full pointer-events-none z-40"
     />,
     document.body,
   )
