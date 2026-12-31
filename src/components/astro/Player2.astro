@@ -1,15 +1,19 @@
 ---
 // src/components/astro/Player2.astro
-// A small personal section: consoles, handles and favourite games, locked behind the Konami code.
-// /js/player2.js hides the prize and drives the pad; without JS everything stays visible.
+// A small personal section: consoles, handles and favourite games, locked behind a game of Simon.
+// /js/player2.mjs hides the prize and drives the pad; without JS everything stays visible.
 import data from '../../data/gamer.json'
 
 const { locale } = Astro.props
 const pick = (field, lang) => (typeof field === 'string' ? field : field?.[lang] ?? field?.en ?? '')
-const KEYS = ['↑', '↓', '←', '→', 'B', 'A']
-const CODE = ['↑', '↑', '↓', '↓', '←', '→', '←', '→', 'B', 'A']
-// Progress dots are a dev-only aid: production gives no hint while typing the code.
-const showHint = import.meta.env.DEV
+// Face buttons laid out as on a pad: Y on top, X left, B right, A at the bottom.
+const PAD = [
+  { k: 'Y', pos: 'col-start-2 row-start-1', tone: 'bg-[#b59a16] text-[#ffe98a]' },
+  { k: 'X', pos: 'col-start-1 row-start-2', tone: 'bg-[#2a5fd0] text-[#c7d8ff]' },
+  { k: 'B', pos: 'col-start-3 row-start-2', tone: 'bg-[#b8323f] text-[#ffd0d5]' },
+  { k: 'A', pos: 'col-start-2 row-start-3', tone: 'bg-[#1d9a6c] text-[#c4ffe6]' },
+]
+const copy = Object.fromEntries(Object.entries(data.lock).map(([key, v]) => [key, pick(v, locale)]))
 const dot = { switch: 'bg-[#E60012]', psn: 'bg-[#0070D1]' }
 ---
 <section id="player-2" class="py-14 md:py-20">
@@ -25,16 +29,14 @@ const dot = { switch: 'bg-[#E60012]', psn: 'bg-[#0070D1]' }
       </form>
       <div class="flex flex-col items-center gap-5 px-5 pb-6">
         <p class="font-pixel text-[10px] uppercase text-accent">{pick(data.label, locale)}</p>
-        {showHint && (
-          <p class="flex gap-1.5" aria-hidden="true" data-p2-code>
-            {CODE.map(() => <span class="h-2 w-2 rounded-full bg-border" />)}
-          </p>
-        )}
-        <div class="flex flex-wrap justify-center gap-1.5">
-          {KEYS.map((k) => (
-            <button type="button" data-p2-key={k} class="h-11 w-11 rounded-lg border border-border bg-bg font-pixel text-xs text-text hover:border-accent">{k}</button>
+        <p class="text-sm text-muted text-center">{copy.how}</p>
+        <div class="grid grid-cols-3 grid-rows-3 gap-1.5" data-p2-buttons>
+          {PAD.map(({ k, pos, tone }) => (
+            <button type="button" data-p2-key={k} disabled aria-label={k} class={`p2-key ${pos} ${tone} h-16 w-16 rounded-full font-pixel text-sm`}>{k}</button>
           ))}
         </div>
+        <p data-p2-status aria-live="polite" class="min-h-[1.5em] font-pixel text-[10px] text-muted text-center"></p>
+        <button type="button" data-p2-play data-retry={copy.retry} class="min-h-[44px] rounded-full border border-accent px-6 font-pixel text-[10px] uppercase text-accent hover:bg-accent/10">{copy.play}</button>
       </div>
     </dialog>
 
@@ -85,8 +87,11 @@ const dot = { switch: 'bg-[#E60012]', psn: 'bg-[#0070D1]' }
     </div>
   </div>
 </section>
-<script is:inline src="/js/player2.js"></script>
+<script is:inline type="module" src="/js/player2.mjs" data-watch={copy.watch} data-turn={copy.turn} data-fail={copy.fail}></script>
 <style>
-  [data-p2-code] .on { background: var(--accent) }
+  .p2-key { opacity: .55; border: 3px solid transparent; transition: opacity .12s, box-shadow .12s }
+  .p2-key:not(:disabled) { cursor: pointer; opacity: .8 }
+  .p2-key.on { opacity: 1; border-color: currentColor; box-shadow: 0 0 24px currentColor; transform: scale(1.06) }
+  @media (prefers-reduced-motion: reduce) { .p2-key { transition: none } }
   .p2-dialog::backdrop { background: rgb(4 8 20 / .6); backdrop-filter: blur(4px) }
 </style>
