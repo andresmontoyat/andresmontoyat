@@ -39,16 +39,25 @@ describe('Player2.astro', () => {
   })
 })
 
-describe('Player2.astro Konami lock', () => {
-  it('renders the start button, a hint-free popup pad with six keys and the unlock script', async () => {
+describe('Player2.astro Simon lock', () => {
+  it('renders the start button, a popup pad with the four face buttons and the unlock module', async () => {
     const html = await render('en')
     expect(html).toContain('data-p2-lock')
     expect(html).toContain('Press start to unlock my IDs')
-    expect(html.match(/data-p2-key="/g)).toHaveLength(6)
+    expect(html.match(/data-p2-key="/g)).toHaveLength(4)
+    for (const k of ['A', 'B', 'X', 'Y']) expect(html).toContain(`data-p2-key="${k}"`)
     expect(html).toMatch(/<dialog[^>]*data-p2-pad/)
-    expect(html).not.toContain('Enter the code')
+    expect(html).toContain('data-p2-play')
+    expect(html).toContain('data-p2-status')
     expect(html).toContain('data-p2-hide')
-    expect(html).toContain('src="/js/player2.js"')
+    expect(html).toMatch(/<script type="module" src="\/js\/player2\.mjs"/)
+  })
+
+  it('explains the game and renders the Spanish copy for it', async () => {
+    const html = await render('es')
+    expect(html).toContain('Repite la secuencia durante 5 rondas')
+    expect(html).toContain('Jugar')
+    expect(html).not.toContain('data-p2-key="↑"')
   })
 
   it('keeps the prize in the markup so it shows without JS', async () => {
